@@ -3,7 +3,8 @@
 //   words model.gguf text.txt <laps> [tokens at once] [threads]
 //
 // The text is read in pieces of 1024 tokens. The first 256 of a piece are only there to be read, the others are measured.
-// It prints one line per measured token: piece, place, token, its text, and the log probability it got (base 2).
+// It prints one line per measured token: piece, place, token, its text, the log probability it got (base 2),
+// and how sure the model was: the log probability of its favourite, and the entropy in bits.
 #include "llama.h"
 
 #include <algorithm>
@@ -65,10 +66,11 @@ int main(int argc, char ** argv) {
         for (int i = read - 1; i + 1 < m; i++) {
             const float * l = llama_get_logits_ith(ctx, i);
             float top = l[0]; for (int k = 1; k < n_vocab; k++) top = std::max(top, l[k]);
-            double sum = 0; for (int k = 0; k < n_vocab; k++) sum += exp((double) l[k] - top);
+            double sum = 0, mean = 0; for (int k = 0; k < n_vocab; k++) { const double w = exp((double) l[k] - top); sum += w; mean += w * ((double) l[k] - top); }
             const llama_token next = t[from + i + 1];
             char s[256]; const int k = llama_token_to_piece(vocab, next, s, sizeof s, 0, true);
-            printf("%d\t%d\t%d\t%s\t%.4f\n", p, from + i + 1, next, flat(std::string(s, k > 0 ? k : 0)).c_str(), ((double) l[next] - top - log(sum)) / log(2.0));
+            printf("%d\t%d\t%d\t%s\t%.4f\t%.4f\t%.4f\n", p, from + i + 1, next, flat(std::string(s, k > 0 ? k : 0)).c_str(),
+                   ((double) l[next] - top - log(sum)) / log(2.0), -log(sum) / log(2.0), (log(sum) - mean / sum) / log(2.0));
         }
         fflush(stdout);
         fprintf(stderr, "piece %d\n", p);

@@ -1,12 +1,15 @@
 # Which tokens does another loop help? See which-words/README.md.
 name: which words
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      laps: { description: "numbers of loops, as a list", default: "[1, 2, 3]" }
 jobs:
   words:
     strategy:
       fail-fast: false
       matrix:
-        laps: [1, 2, 3]
+        laps: ${{ fromJson(inputs.laps) }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 90
     steps:

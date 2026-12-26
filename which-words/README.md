@@ -28,3 +28,11 @@ December 26, 2026.
 2. The 10% that moved the most carry more than half of the gain.
 3. The third loop adds less than a fifth of what the second one did.
 4. Math gains the most, Wikipedia the least.
+
+**Added at 08:55 UTC**, when only the single-loop run was done. An hour into this, Elon Musk [answered](https://x.com/elonmusk/status/2136743953839849542) somebody in the same thread who had asked whether Grok varies the number of loops per token: "Dynamic looping is next". So we also try the simplest rule for that on paper:
+
+5. If the model gives its favourite token at least 90% after one loop, stop there. Otherwise take the second loop. How many second loops does that save, and how much of the gain is left? The same with 50% and 99%, to see how much the 90 matters.
+
+On paper, because in our runs the words before a token always had all their loops. In a real model that stops early they wouldn't.
+
+We expect to save about a third of the second loops and to keep more than 90% of the gain.

@@ -1,0 +1,35 @@
+# The same 600 questions for two models of the same size that have no laps. Not in RULES.md: we added this
+# after the first results of the main run were in, to have something to compare with.
+name: ordinary models
+on: workflow_dispatch
+jobs:
+  answer:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: nemotron-3-nano-4b
+            url: https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-GGUF/resolve/ba223d14e45525f7fae81db77ea8cabeb2fc6c25/NVIDIA-Nemotron3-Nano-4B-Q4_K_M.gguf
+            sum: be5d9a656a51922f24f1f09a759cebb694e1f5d9728bf0ef9f8c972c5a0b5ef2
+            how: now
+          - name: qwen3.5-4b
+            url: https://huggingface.co/ggml-org/Qwen3.5-4B-GGUF/resolve/8d43d974efc48399cb58957ad49c8b26bf5a109c/Qwen3.5-4B-Q8_0.gguf
+            sum: 1b19cef95f45262988c3a82319cc0018022ef4a930ee11182425023587cd2ca5
+            how: qwen
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache/restore@v4
+        with: { path: work/lib, key: "lib-arm-c7a2009", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: work/q8.gguf, key: "dory2-q8-9cbc59e3", fail-on-cache-miss: true }
+      - run: bash build.sh && rm work/q8.gguf
+      - run: |
+          curl -sSfL --retry 5 -o work/model.gguf ${{ matrix.url }}
+          echo "${{ matrix.sum }}  work/model.gguf" | sha256sum -c
+          python3 questions.py 0 100 ${{ matrix.how }} > q.tsv
+          work/answer work/model.gguf q.tsv 0 24 12 4 > ordinary-${{ matrix.name }}.tsv
+          python3 score.py ordinary-${{ matrix.name }}.tsv
+      - uses: actions/upload-artifact@v4
+        with: { name: "ordinary-${{ matrix.name }}", path: "ordinary-*.tsv" }

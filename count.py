@@ -2,9 +2,10 @@
 import glob
 import math
 import os
+import random
 import re
 
-from questions import KINDS
+from questions import GROWTH, KINDS, WORK
 from score import KEY, verdict
 
 PEOPLE = {"price": (161, 274, 20), "work": (142, 288, 25), "doubling": (219, 188, 47)}  # right, tempting, other; see RULES.md
@@ -22,6 +23,34 @@ def mcnemar(a, b):
     """Exact, two-sided: of the questions that changed, how lopsided is the split?"""
     n = a + b
     return min(1.0, 2 * sum(math.comb(n, k) for k in range(min(a, b) + 1)) / 2 ** n) if n else 1.0
+
+
+def story(name):
+    """Questions that differ only in their numbers share a story."""
+    text = KEY[name][2]
+    if name.startswith("price"):
+        return text.split(" cost $")[0]
+    if name.startswith("work"):
+        return next(w[0] for w in WORK if f" {w[0]} need " in text)
+    return next(g[0] for g in GROWTH if text.startswith(g[0]))
+
+
+def margins(runs, names, word):
+    """95% intervals from drawing whole stories again, 4,000 times, separately for each kind."""
+    stories = {}
+    for n in names:
+        stories.setdefault((n.split("-")[0], story(n)), []).append(n)
+    kinds = [[v for (k, _), v in stories.items() if k == kind] for kind in KINDS]
+    dice, shares = random.Random(1), []
+    hit = {laps: {n: run[n][0] == word for n in names} for laps, run in runs.items()}
+    for _ in range(4000):
+        drawn = [n for group in kinds for part in dice.choices(group, k=len(group)) for n in part]
+        shares.append({laps: 100 * sum(map(h.__getitem__, drawn)) / len(drawn) for laps, h in hit.items()})
+    cut = lambda v: "{:.0f} to {:.0f}".format(*(sorted(v)[int(q * len(v))] for q in (.025, .975)))
+    out = [f"{laps}: {cut([x[laps] for x in shares])}" for laps in sorted(runs)]
+    if 1 in runs and 2 in runs:
+        out.append(f"from 1 to 2: {cut([x[2] - x[1] for x in shares])}")
+    return ", ".join(out)
 
 
 def table(title, runs, version):
@@ -44,6 +73,11 @@ def table(title, runs, version):
                 lost = sum(runs[a][n][0] == word != runs[b][n][0] for n in names)
                 out.append(f"{label} +{gained} -{lost} (p = {mcnemar(gained, lost):.2g})")
             print(f"    from {a} to {b}: " + ", ".join(out))
+    for word, label in (("right", "right"), ("tempted", "fell for it" if version == "trap" else "saw a trap")):
+        print(f"    95% interval, {label}: {margins(runs, names, word)}")
+    if version == "plain":  # noticed after the run had started: an oven can bake two pies at once
+        rest = [n for n in names if story(n) != "ovens"]
+        print(f"    without the {len(names) - len(rest)} questions about ovens, saw a trap: " + ", ".join(f"{laps}: {100 * sum(run[n][0] == 'tempted' for n in rest) / len(rest):.0f}%" for laps, run in sorted(runs.items())))
     if runs[1][names[0]][2]:
         line = []
         for laps, run in sorted(runs.items()):

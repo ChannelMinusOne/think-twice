@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How many laps do you run?</title>
+<meta name="description" content="A language model that can go through its layers up to four times, 300 trick questions, and you.">
+<meta property="og:title" content="How many laps do you run?">
+<meta property="og:description" content="Eight quick questions. Some are traps, some aren't.">
+<meta property="og:image" content="https://channelminusone.github.io/think-twice/card.jpg">
+<meta property="og:url" content="https://channelminusone.github.io/think-twice/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2314171b'/><rect x='4' y='9' width='24' height='14' rx='7' fill='none' stroke='%2352d6a8' stroke-width='3'/></svg>">
+<link rel="stylesheet" href="style.css?1">
+
+<header><a class="home" href="/"><i></i>CH −1</a></header>
+<main>
+  <h1>How many laps do you run?</h1>
+  <p>NVIDIA’s Dory 2.0 is a language model that can go through its layers one, two, three or four times before it answers. We call that laps.</p>
+  <p>With one lap it falls for 41% of our trick questions. With two it falls for 10%, and starts to see tricks in questions that have none.</p>
+  <div id="game" aria-live="off">
+    <p class="question">Eight quick questions. Some are traps, some aren’t. Type a number and don’t take all day.</p>
+    <button id="start" type="button">Start</button>
+  </div>
+
+  <h2>Thinking twice helps</h2>
+  <p>300 trick questions, new ones, so that it can’t know the answers by heart. Every dot is a question on its way around the track. It takes the colour of the answer the model gives after that lap.</p>
+  <video controls muted loop playsinline preload="none" poster="race.jpg" width="1080" height="1350"><source src="race.mp4" type="video/mp4"></video>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th>right</th><th>fell for it</th><th></th></tr></thead>
+    <tbody><tr><td>People</td><td class="right">38%</td><td class="tempted">55%</td><td style="width:52%"><div class="bar" role="img" aria-label="38% right, 55% fell for it"><i style="width:38.3%;background:var(--right)"></i><i style="width:6.7%;background:#464e58"></i><i style="width:55.0%;background:var(--fell)"></i></div></td></tr><tr><td>1 lap</td><td class="right">32%</td><td class="tempted">41%</td><td style="width:52%"><div class="bar" role="img" aria-label="32% right, 41% fell for it"><i style="width:31.7%;background:var(--right)"></i><i style="width:27.0%;background:#464e58"></i><i style="width:41.3%;background:var(--fell)"></i></div></td></tr><tr><td>2 laps</td><td class="right">78%</td><td class="tempted">10%</td><td style="width:52%"><div class="bar" role="img" aria-label="78% right, 10% fell for it"><i style="width:78.0%;background:var(--right)"></i><i style="width:12.0%;background:#464e58"></i><i style="width:10.0%;background:var(--fell)"></i></div></td></tr><tr><td>3 laps</td><td class="right">87%</td><td class="tempted">4%</td><td style="width:52%"><div class="bar" role="img" aria-label="87% right, 4% fell for it"><i style="width:86.7%;background:var(--right)"></i><i style="width:9.3%;background:#464e58"></i><i style="width:4.0%;background:var(--fell)"></i></div></td></tr><tr><td>4 laps</td><td class="right">89%</td><td class="tempted">2%</td><td style="width:52%"><div class="bar" role="img" aria-label="89% right, 2% fell for it"><i style="width:89.3%;background:var(--right)"></i><i style="width:8.7%;background:#464e58"></i><i style="width:2.0%;background:var(--fell)"></i></div></td></tr></tbody>
+  </table></div>
+  <p class="soft small">The people are 455 participants of a <a href="https://www.nature.com/articles/s43588-023-00527-x">study by Hagendorff, Fabi and Kosinski</a> (2023). They got questions like these, not the same ones.</p>
+
+  <h2>It also makes you suspicious</h2>
+  <p>Every trick question has a twin with the same story and the same numbers, but without the trick: “The lamp costs $50” in place of “The lamp costs $50 more than the light bulb”. The obvious answer is the right one there.</p>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th>right</th><th>saw a trap</th><th></th></tr></thead>
+    <tbody><tr><td>1 lap</td><td class="right">61%</td><td class="tempted">1%</td><td style="width:52%"><div class="bar" role="img" aria-label="61% right, 1% saw a trap"><i style="width:61.0%;background:var(--right)"></i><i style="width:37.7%;background:#464e58"></i><i style="width:1.3%;background:var(--fell)"></i></div></td></tr><tr><td>2 laps</td><td class="right">68%</td><td class="tempted">21%</td><td style="width:52%"><div class="bar" role="img" aria-label="68% right, 21% saw a trap"><i style="width:67.7%;background:var(--right)"></i><i style="width:11.0%;background:#464e58"></i><i style="width:21.3%;background:var(--fell)"></i></div></td></tr><tr><td>3 laps</td><td class="right">72%</td><td class="tempted">18%</td><td style="width:52%"><div class="bar" role="img" aria-label="72% right, 18% saw a trap"><i style="width:72.0%;background:var(--right)"></i><i style="width:10.3%;background:#464e58"></i><i style="width:17.7%;background:var(--fell)"></i></div></td></tr><tr><td>4 laps</td><td class="right">79%</td><td class="tempted">11%</td><td style="width:52%"><div class="bar" role="img" aria-label="79% right, 11% saw a trap"><i style="width:79.0%;background:var(--right)"></i><i style="width:10.0%;background:#464e58"></i><i style="width:11.0%;background:var(--fell)"></i></div></td></tr></tbody>
+  </table></div>
+  <p>Most of it comes from questions like this one: “9 elves need 9 minutes to wrap 9 presents. How many minutes do the same 9 elves need to wrap 63 presents?” With one lap it says 63. With two, three or four it says 9. Nine minutes is the answer to the trick question, where there would be 63 elves.</p>
+
+  <h2>What laps don’t fix</h2>
+  <p>Three cups in a row, one ball. We tell the model which two cups change places, again and again, and ask where the ball is. It has to say so at once, and gets four solved games to see how it works.</p>
+  <svg class="wide" viewBox="0 0 680 330" role="img" aria-label="Share right after 0 to 5 swaps, for 1 to 4 laps. Every line drops towards guessing after the second swap." style="background:none"><line x1="44" x2="588" y1="18.0" y2="18.0" stroke="#343a42" stroke-width="1.5" /><line x1="44" x2="588" y1="108.7" y2="108.7" stroke="#343a42" stroke-width="1.5" /><line x1="44" x2="588" y1="199.3" y2="199.3" stroke="#343a42" stroke-width="1.5" /><line x1="44" x2="588" y1="259.9" y2="259.9" stroke="#a3abb4" stroke-width="1.5" stroke-dasharray='5 5'/><text x="36" y="23.0" text-anchor="end" fill="#a3abb4" font-size="14">100%</text><text x="36" y="113.7" text-anchor="end" fill="#a3abb4" font-size="14">75%</text><text x="36" y="204.3" text-anchor="end" fill="#a3abb4" font-size="14">50%</text><text x="596" y="264.9" fill="#a3abb4" font-size="14">guessing</text><text x="44.0" y="316" text-anchor="middle" fill="#a3abb4" font-size="14">0 swaps</text><text x="152.8" y="316" text-anchor="middle" fill="#a3abb4" font-size="14">1 swap</text><text x="261.6" y="316" text-anchor="middle" fill="#a3abb4" font-size="14">2 swaps</text><text x="370.4" y="316" text-anchor="middle" fill="#a3abb4" font-size="14">3 swaps</text><text x="479.2" y="316" text-anchor="middle" fill="#a3abb4" font-size="14">4 swaps</text><text x="588.0" y="316" text-anchor="middle" fill="#a3abb4" font-size="14">5 swaps</text><polyline fill="none" stroke="#ff6b57" stroke-width="3" stroke-linejoin="round" points="44.0,18.0 152.8,80.0 261.6,188.8 370.4,261.3 479.2,244.7 588.0,252.2"/><circle cx="44.0" cy="18.0" r="4" fill="#ff6b57"/><circle cx="152.8" cy="80.0" r="4" fill="#ff6b57"/><circle cx="261.6" cy="188.8" r="4" fill="#ff6b57"/><circle cx="370.4" cy="261.3" r="4" fill="#ff6b57"/><circle cx="479.2" cy="244.7" r="4" fill="#ff6b57"/><circle cx="588.0" cy="252.2" r="4" fill="#ff6b57"/><polyline fill="none" stroke="#f5c542" stroke-width="3" stroke-linejoin="round" points="44.0,18.0 152.8,18.0 261.6,140.4 370.4,215.2 479.2,210.7 588.0,244.7"/><circle cx="44.0" cy="18.0" r="4" fill="#f5c542"/><circle cx="152.8" cy="18.0" r="4" fill="#f5c542"/><circle cx="261.6" cy="140.4" r="4" fill="#f5c542"/><circle cx="370.4" cy="215.2" r="4" fill="#f5c542"/><circle cx="479.2" cy="210.7" r="4" fill="#f5c542"/><circle cx="588.0" cy="244.7" r="4" fill="#f5c542"/><polyline fill="none" stroke="#8fe3c6" stroke-width="3" stroke-linejoin="round" points="44.0,18.0 152.8,18.0 261.6,140.4 370.4,199.3 479.2,212.9 588.0,237.9"/><circle cx="44.0" cy="18.0" r="4" fill="#8fe3c6"/><circle cx="152.8" cy="18.0" r="4" fill="#8fe3c6"/><circle cx="261.6" cy="140.4" r="4" fill="#8fe3c6"/><circle cx="370.4" cy="199.3" r="4" fill="#8fe3c6"/><circle cx="479.2" cy="212.9" r="4" fill="#8fe3c6"/><circle cx="588.0" cy="237.9" r="4" fill="#8fe3c6"/><polyline fill="none" stroke="#52d6a8" stroke-width="3" stroke-linejoin="round" points=""/></svg><p class="small"><span style="color:#ff6b57">1 lap</span> · <span style="color:#f5c542">2 laps</span> · <span style="color:#8fe3c6">3 laps</span> · <span style="color:#52d6a8">4 laps</span></p>
+  <p>After one swap it always knows, as long as it has two laps. After the second it’s right in about 66 of 100 games, and by the fifth it might as well guess. Another lap doesn’t buy another swap. 240 games for each line.</p>
+  <p class="soft small">Others have been here before us. In 2023 <a href="https://arxiv.org/abs/2306.17840">Statler</a> played it with GPT-3. In November <a href="https://arxiv.org/abs/2611.25210">a paper</a> taught a 4B model to follow 50 swaps on video, by giving it a memory that runs along with the film. Sending everything through the model a second time didn’t help there either.</p>
+
+  <h2>How we did it</h2>
+  <ul>
+    <li>The model is <a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF">NVIDIA-Nemotron-Labs-Dory2.0-4B</a>, rounded to 8 bits. It isn’t allowed to think out loud here, it has to answer at once. Only the number of laps changes.</li>
+    <li>We wrote down <a href="https://github.com/ChannelMinusOne/think-twice/blob/main/RULES.md">what we’d count and what we expected</a> before the run.</li>
+    <li>The three kinds of trick question are Shane Frederick’s from 2005: the bat and the ball, the machines and the lily pads.</li>
+    <li>The code, all 600 questions and every answer are on <a href="https://github.com/ChannelMinusOne/think-twice">GitHub</a>.</li>
+  </ul>
+</main>
+<script src="data.js?1"></script>
+<script src="page.js?1"></script>

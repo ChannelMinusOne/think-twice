@@ -59,13 +59,13 @@ function finish() {
   const most = Math.max(...alike), laps = good === game.length ? 4 : alike.indexOf(most) + 1, none = most <= 2 && good < game.length;
   const title = none ? "You left the track." : `You run ${laps} lap${laps > 1 ? "s" : ""}.`;
   const caught = `You fell for ${fell} of the ${traps} traps and saw ${saw || "none"} that ${saw === 1 ? "wasn't" : "weren't"} there.`;
-  const lines = [make("h2", { tabIndex: -1 }, title), make("p", {}, caught + ` All right: ${good} of ${game.length}, in ${seconds} seconds.`)];
+  const lines = [make("h2", { tabIndex: -1 }, title), make("p", {}, caught + ` ${good} of ${game.length} right, in ${seconds} seconds.`)];
   lines.push(make("p", { className: "soft small" }, none ? "None of the four settings answers like that." : good === game.length ? "Not one wrong. That is as many laps as there are." : `With ${laps} lap${laps > 1 ? "s" : ""} the model ends up where you did on ${alike[laps - 1]} of the ${game.length} questions. No other number of laps does better.`));
   const url = "https://channelminusone.github.io/think-twice/";
   const says = none ? `I left the track. Fell for ${fell} of ${traps} trick questions.` : `I run ${laps} lap${laps > 1 ? "s" : ""}. Fell for ${fell} of ${traps} trick questions, saw ${saw || "no"} trick${saw === 1 ? "" : "s"} that ${saw === 1 ? "wasn't" : "weren't"} there.`;
   const post = make("a", { className: "button", target: "_blank", rel: "noopener", href: `https://x.com/intent/post?text=${encodeURIComponent(says)}&url=${encodeURIComponent(url)}` }, "Post it");
   const again = make("button", { className: "quiet", type: "button" }, "Eight new ones"); again.addEventListener("click", start);
-  const head = make("tr", {}, make("th", {}, ""), make("th", { className: "you" }, "you"), ...[1, 2, 3, 4].map(l => make("th", {}, `${l} lap${l > 1 ? "s" : ""}`)));
+  const head = make("tr", {}, make("th", {}, ""), make("th", { className: "you" }, "you"), ...[1, 2, 3, 4].map(l => make("th", {}, `${l}`, make("span", { className: l > 1 ? "unit" : "" }, l > 1 ? " laps" : " lap"))));
   const rows = game.map((q, i) => make("tr", {}, make("td", {}, q.trap ? "trap" : "plain", make("div", { className: "soft small" }, q.text.split(/(?<=[.?]) /).slice(q.kind === "doubling" ? 1 : 0).join(" ").slice(0, 400))),
     make("td", { className: `you ${v[i]}` }, mine[i].slice(0, 9)), ...q.answers.map((a, l) => make("td", { className: q.laps[l] }, a.slice(0, 9)))));
   const table = make("div", { className: "scroll" }, make("table", {}, make("thead", {}, head), make("tbody", {}, ...rows)));

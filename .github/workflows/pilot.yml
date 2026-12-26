@@ -1,6 +1,11 @@
 # The pilot: which way of asking does the model understand best? These games (900000 to 900039) are not used again.
 name: pilot
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      forms:
+        description: formats to try
+        default: '["chat", "chat-examples", "examples"]'
 jobs:
   build:
     runs-on: ubuntu-24.04-arm
@@ -17,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        form: [chat, chat-examples, examples]
+        form: ${{ fromJSON(inputs.forms) }}
         laps: [1, 2, 3, 4]
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 60

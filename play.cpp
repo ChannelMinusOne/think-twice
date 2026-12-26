@@ -135,7 +135,7 @@ int main(int argc, char ** argv) {
     size_t longest = 0;
     for (auto & g : games) { size_t n = 8; for (auto & s : g.steps) n += tokenize(vocab, s.text).size() + 1; longest = std::max(longest, n); }
     llama_context_params cp = llama_context_default_params();
-    cp.n_ctx = (uint32_t) (longest * many + 64 * many); cp.n_batch = cp.n_ubatch = 1024;
+    cp.n_ctx = (uint32_t) (longest * many + 64 * many); cp.n_batch = cp.n_ctx; cp.n_ubatch = 1024;
     cp.n_seq_max = 2 * many; cp.n_threads = cp.n_threads_batch = threads; cp.kv_unified = true;
     llama_context * ctx = llama_init_from_model(model, cp);
     if (!ctx) fail("cannot make a context");

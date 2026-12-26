@@ -13,3 +13,17 @@ In a test run we let Dory 2.0 think out loud before it answered. "A coat and an 
 What we expect: all six use more words after the answer than before it. Dory changes its mind less often with four laps than with one. The ordinary models do it too.
 
 The umbrella also gets a run of its own, one lap and up to 30,000 tokens, to see if it ever gets there.
+
+## Asking differently, also written before the run
+
+Sixty questions in, the transcripts are full of the same argument: does "only the answer" want the dollar sign or not? So it may be our own sentence that keeps them busy. The same 100 questions go out again with three other endings:
+
+- nothing at all after the question
+- "Reply with just the number."
+- "Give only the answer, like $5."
+
+Dory 2.0 with one lap, Qwen3.5 4B and Nemotron 3 Nano 4B answer them, with the same limits and the same counting. We also count all the words, thoughts and answer together, because without the sentence the answer itself gets longer.
+
+What we expect: with "like $5" and with "just the number", Dory and Qwen change their minds less than once per question, and the words after the answer drop to less than half. With nothing after the question they drop too, but less. Nemotron stops right after the answer anyway, so nothing changes there.
+
+That asking for a shorter answer can make the thoughts longer isn't our discovery: [Li and others](https://arxiv.org/abs/2612.33786) measured it on December 21 with 19 kinds of requests. We want to see what the model does with those extra words.

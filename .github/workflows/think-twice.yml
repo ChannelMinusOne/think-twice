@@ -1,0 +1,27 @@
+# The main run of "Think twice" and its checks. See RULES.md.
+name: think twice
+on: workflow_dispatch
+jobs:
+  answer:
+    strategy:
+      fail-fast: false
+      matrix:
+        laps: [1, 2, 3, 4]
+        how: [now, number, unrounded]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache/restore@v4
+        with: { path: work/lib, key: "lib-arm-c7a2009", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: work/q8.gguf, key: "dory2-q8-9cbc59e3", fail-on-cache-miss: true }
+      - run: bash build.sh ${{ matrix.how == 'unrounded' && 'bf16' || '' }}
+      - run: |
+          MODEL=work/q8.gguf; HOW=${{ matrix.how }}; COUNT=100
+          if [ $HOW = unrounded ]; then MODEL=work/bf16.gguf; HOW=now; COUNT=20; fi
+          python3 questions.py 0 $COUNT $HOW > q.tsv
+          work/answer $MODEL q.tsv ${{ matrix.laps }} 24 12 4 > ${{ matrix.how }}-${{ matrix.laps }}.tsv
+          python3 score.py ${{ matrix.how }}-${{ matrix.laps }}.tsv
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.how }}-${{ matrix.laps }}", path: "${{ matrix.how }}-${{ matrix.laps }}.tsv" }

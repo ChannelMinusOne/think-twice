@@ -1,5 +1,5 @@
 # The pilot: which way of asking does the model understand best? These games (900000 to 900039) are not used again.
-name: pilot
+name: shell game, pilot
 on:
   workflow_dispatch:
     inputs:
@@ -34,8 +34,8 @@ jobs:
         with: { path: work/q8.gguf, key: "dory2-q8-9cbc59e3", fail-on-cache-miss: true }
       - run: bash build.sh
       - run: |
-          python3 games.py ${{ matrix.form }} 900000 40 8 > games.txt
+          python3 shell-game/games.py ${{ matrix.form }} 900000 40 8 > games.txt
           work/play work/q8.gguf games.txt ${{ matrix.laps }} 8 4 > pilot-${{ matrix.form }}-${{ matrix.laps }}.tsv
-          python3 score.py pilot-*.tsv
+          python3 shell-game/score.py pilot-*.tsv
       - uses: actions/upload-artifact@v4
         with: { name: "pilot-${{ matrix.form }}-${{ matrix.laps }}", path: "pilot-*.tsv" }

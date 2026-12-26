@@ -1,3 +1,5 @@
-# The shell game
+# Think twice
 
-Three cups, one ball, and a language model that isn't allowed to write anything down. We are setting this up. Nothing here is a result yet.
+NVIDIA's Dory 2.0 can go through its layers up to four times before it says anything. Does thinking twice help?
+
+The rules are in [RULES.md](RULES.md). The main runs haven't happened yet.

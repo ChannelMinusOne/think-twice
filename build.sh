@@ -18,8 +18,8 @@ if [ ! -f lib/libllama.a ]; then
   cp llama.cpp/include/*.h llama.cpp/ggml/include/*.h "$(find build -name llama-quantize -type f | head -1)" lib/
   find build \( -name 'libllama.a' -o -name 'libggml*.a' \) -exec cp {} lib/ \;
 fi
-for p in play answer; do
-  g++ -O2 -std=c++17 -Wno-deprecated-declarations ../$p.cpp -Ilib -Wl,--start-group lib/*.a -Wl,--end-group -fopenmp -lpthread -ldl -lm -o $p
+for p in shell-game/play answer; do
+  g++ -O2 -std=c++17 -Wno-deprecated-declarations ../$p.cpp -Ilib -Wl,--start-group lib/*.a -Wl,--end-group -fopenmp -lpthread -ldl -lm -o "$(basename $p)"
 done
 
 if [ ! -f q8.gguf ] || [ "${1:-}" = bf16 ]; then

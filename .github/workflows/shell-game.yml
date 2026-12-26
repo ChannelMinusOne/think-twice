@@ -1,0 +1,26 @@
+# The main run of the shell game. See RULES.md.
+name: shell game
+on: workflow_dispatch
+jobs:
+  play:
+    strategy:
+      fail-fast: false
+      matrix:
+        laps: [1, 2, 3, 4]
+        first: [0, 80, 160]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache/restore@v4
+        with: { path: work/lib, key: "lib-arm-c7a2009", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: work/q8.gguf, key: "dory2-q8-9cbc59e3", fail-on-cache-miss: true }
+      - run: bash build.sh
+      - run: |
+          cd shell-game
+          python3 games.py chat-examples ${{ matrix.first }} 80 5 > games.txt
+          ../work/play ../work/q8.gguf games.txt ${{ matrix.laps }} 8 4 > shell-${{ matrix.laps }}-${{ matrix.first }}.tsv
+          python3 score.py shell-${{ matrix.laps }}-${{ matrix.first }}.tsv
+      - uses: actions/upload-artifact@v4
+        with: { name: "shell-${{ matrix.laps }}-${{ matrix.first }}", path: "shell-game/shell-*.tsv" }

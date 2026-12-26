@@ -18,13 +18,12 @@ jobs:
         with: { path: work/q8.gguf, key: "dory2-q8-9cbc59e3", fail-on-cache-miss: true }
       - run: bash build.sh
       - run: |
-          cd think-twice
           if [ ${{ matrix.mode }} = now ]; then
-            python3 questions.py 900000 20 > q.tsv; LONGEST=24; ONCE=12
+            python3 questions.py 900000 20 now > q.tsv; LONGEST=24; ONCE=12
           else
             python3 questions.py 900000 4 think > q.tsv; LONGEST=1500; ONCE=8
           fi
-          ../work/answer ../work/q8.gguf q.tsv ${{ matrix.laps }} $LONGEST $ONCE 4 > pilot-${{ matrix.mode }}-${{ matrix.laps }}.tsv
+          work/answer work/q8.gguf q.tsv ${{ matrix.laps }} $LONGEST $ONCE 4 > pilot-${{ matrix.mode }}-${{ matrix.laps }}.tsv
           head -c 3000 pilot-*.tsv
       - uses: actions/upload-artifact@v4
-        with: { name: "pilot-${{ matrix.mode }}-${{ matrix.laps }}", path: "think-twice/pilot-*.tsv" }
+        with: { name: "pilot-${{ matrix.mode }}-${{ matrix.laps }}", path: "pilot-*.tsv" }

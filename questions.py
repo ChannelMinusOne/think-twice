@@ -1,7 +1,9 @@
 """Writes questions whose first answer is wrong, and plain ones that look the same but aren't a trap.
 
-    python questions.py <first> <how many of each kind> [think] > questions.tsv     the prompts, for answer.cpp
-    python questions.py <first> <how many of each kind> key > key.tsv               name, right answer, tempting answer, question
+    python questions.py <first> <how many of each kind> <how> > questions.tsv     the prompts, for answer.cpp
+    python questions.py <first> <how many of each kind> key > key.tsv             name, right answer, tempting answer, question
+
+how: now (answer at once), number (the same, asked with other words) or think (it may think first).
 
 Three kinds, after Shane Frederick's test from 2005 (the bat and the ball, the widgets, the lily pads):
 price, work and doubling. The numbers and the stories are drawn at random, so these exact questions are in no book.
@@ -49,7 +51,11 @@ GROWTH = [  # the story, what doubles, unit, all of it, half of it
     ("Frost is growing on a mirror.", "The frosted area", "minute", "cover the whole mirror", "cover half of the mirror"),
 ]
 KINDS = ("price", "work", "doubling")
-END = " Give only the answer."
+HOW = {  # the last sentence of the question, and how the model's turn starts
+    "now": (" Give only the answer.", "<think></think>"),
+    "number": (" Reply with just the number.", "<think></think>"),
+    "think": (" Give only the answer.", "<think>\\n"),
+}
 
 
 def big(n):
@@ -92,6 +98,8 @@ def everything(first, count):
             again = 0
             while (text := question(kind, True, f"{i}.{again}")[0]) in seen:
                 again += 1
+                if again > 1000:
+                    raise SystemExit(f"there are no more new questions of the kind {kind}")
             seen.add(text)
             for trap in (True, False):
                 if i >= first:
@@ -99,10 +107,11 @@ def everything(first, count):
 
 
 if __name__ == "__main__":
-    first, count, extra = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else ""
+    first, count, how = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
     for name, text, right, tempting in everything(first, count):
-        if extra == "key":
+        if how == "key":
             print(name, right, tempting, text, sep="\t")
         else:
-            think = "<think>\\n" if extra == "think" else "<think></think>"
-            print(name, f"<|im_start|>system\\n<|im_end|>\\n<|im_start|>user\\n{text}{END}<|im_end|>\\n<|im_start|>assistant\\n{think}", sep="\t")
+            end, start = HOW[how]
+            given = [f"${big(n)}" if name.startswith("price") and how == "now" else big(n) for n in (right, tempting)] if how != "think" else []
+            print(name, f"<|im_start|>system\\n<|im_end|>\\n<|im_start|>user\\n{text}{end}<|im_end|>\\n<|im_start|>assistant\\n{start}", *given, sep="\t")

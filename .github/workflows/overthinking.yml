@@ -1,0 +1,53 @@
+# How long does a model go on after it has the answer? The rules are in overthinking/README.md.
+name: overthinking
+on: workflow_dispatch
+jobs:
+  think:
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        from: [900000, 900010, 900020, 900030, 900040]
+        who: [dory-1, dory-2, dory-3, dory-4, qwen3.5-4b, nemotron-3-nano-4b]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache/restore@v4
+        with: { path: work/lib, key: "lib-arm-c7a2009", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: work/q8.gguf, key: "dory2-q8-9cbc59e3", fail-on-cache-miss: true }
+      - run: bash build.sh
+      - run: |
+          who=${{ matrix.who }}; laps=0; how=think; url=; sum=
+          case $who in
+            dory-*) laps=${who#dory-}; mv work/q8.gguf work/model.gguf ;;
+            qwen*) how=qwen-think
+              url=https://huggingface.co/ggml-org/Qwen3.5-4B-GGUF/resolve/8d43d974efc48399cb58957ad49c8b26bf5a109c/Qwen3.5-4B-Q8_0.gguf
+              sum=1b19cef95f45262988c3a82319cc0018022ef4a930ee11182425023587cd2ca5 ;;
+            nemotron*)
+              url=https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-GGUF/resolve/ba223d14e45525f7fae81db77ea8cabeb2fc6c25/NVIDIA-Nemotron3-Nano-4B-Q4_K_M.gguf
+              sum=be5d9a656a51922f24f1f09a759cebb694e1f5d9728bf0ef9f8c972c5a0b5ef2 ;;
+          esac
+          if [ -n "$url" ]; then rm work/q8.gguf; curl -sSfL --retry 5 -o work/model.gguf $url; echo "$sum  work/model.gguf" | sha256sum -c; fi
+          python3 questions.py ${{ matrix.from }} 10 $how | grep "^price-" > q.tsv
+          work/answer work/model.gguf q.tsv $laps 4000 10 4 > $who.${{ matrix.from }}.tsv
+          python3 overthinking/count.py $who.${{ matrix.from }}.tsv
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.who }}.${{ matrix.from }}", path: "*.${{ matrix.from }}.tsv" }
+  umbrella:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache/restore@v4
+        with: { path: work/lib, key: "lib-arm-c7a2009", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: work/q8.gguf, key: "dory2-q8-9cbc59e3", fail-on-cache-miss: true }
+      - run: bash build.sh
+      - run: |
+          python3 questions.py 900001 1 think | grep "^price-plain-" > q.tsv
+          work/answer work/q8.gguf q.tsv 1 30000 1 4 > umbrella.tsv
+          python3 overthinking/count.py umbrella.tsv
+      - uses: actions/upload-artifact@v4
+        with: { name: umbrella, path: umbrella.tsv }

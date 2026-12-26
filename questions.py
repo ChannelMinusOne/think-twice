@@ -4,7 +4,7 @@
     python questions.py <first> <how many of each kind> key > key.tsv             name, right answer, tempting answer, question
 
 how: now (answer at once), number (the same, asked with other words), think (it may think first),
-or qwen (answer at once, for a model that wants its turns the way Qwen does).
+or qwen and qwen-think (the same two, for a model that wants its turns the way Qwen does).
 
 Three kinds, after Shane Frederick's test from 2005 (the bat and the ball, the widgets, the lily pads):
 price, work and doubling. The numbers and the stories are drawn at random, so these exact questions are in no book.
@@ -57,6 +57,7 @@ HOW = {  # the last sentence of the question, and how the model's turn starts
     "number": (" Reply with just the number.", "<think></think>"),
     "think": (" Give only the answer.", "<think>\\n"),
     "qwen": (" Give only the answer.", "<think>\\n\\n</think>\\n\\n"),
+    "qwen-think": (" Give only the answer.", "<think>\\n"),
 }
 
 
@@ -115,6 +116,6 @@ if __name__ == "__main__":
             print(name, right, tempting, text, sep="\t")
         else:
             end, start = HOW[how]
-            given = [f"${big(n)}" if name.startswith("price") and how != "number" else big(n) for n in (right, tempting)] if how != "think" else []
-            system = "" if how == "qwen" else "<|im_start|>system\\n<|im_end|>\\n"
+            given = [f"${big(n)}" if name.startswith("price") and how != "number" else big(n) for n in (right, tempting)] if not how.endswith("think") else []
+            system = "" if how.startswith("qwen") else "<|im_start|>system\\n<|im_end|>\\n"
             print(name, f"{system}<|im_start|>user\\n{text}{end}<|im_end|>\\n<|im_start|>assistant\\n{start}", *given, sep="\t")

@@ -1,0 +1,28 @@
+# Which tokens does another loop help? See which-words/README.md.
+name: which words
+on: workflow_dispatch
+jobs:
+  words:
+    strategy:
+      fail-fast: false
+      matrix:
+        laps: [1, 2, 3]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache/restore@v4
+        with: { path: work/lib, key: "lib-arm-c7a2009", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: work/q8.gguf, key: "dory2-q8-9cbc59e3", fail-on-cache-miss: true }
+      - run: g++ -O3 -march=native -ffast-math -std=c++17 -Wno-deprecated-declarations which-words/words.cpp -Iwork/lib -Wl,--start-group work/lib/*.a -Wl,--end-group -fopenmp -lpthread -ldl -lm -o work/words
+      - run: |
+          mkdir -p out
+          for t in wikipedia arxiv code math; do
+            time work/words work/q8.gguf which-words/texts/$t.txt ${{ matrix.laps }} > out/$t-${{ matrix.laps }}.tsv
+            wc -l out/$t-${{ matrix.laps }}.tsv
+          done
+          awk -F'\t' '{ s += $5 } END { print NR, -s / NR, "bits per token" }' out/*.tsv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "words-${{ matrix.laps }}", path: out/ }

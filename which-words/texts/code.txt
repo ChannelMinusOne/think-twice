@@ -1,0 +1,366 @@
+# random/ais.py
+"""Asks a language model for 20 random digits, again and again, each time in a new chat, and plays the nine cards against its answers.
+Then it explains the rule and asks for digits that win.
+
+    python ais.py ask http://127.0.0.1:8080 out.csv --head 200 --plain 100 --rule 40 [--set enable_thinking=false] [--tokens 400]
+    python ais.py score results/ais/*.csv
+
+The server is llama-server from llama.cpp, or anything else that answers /v1/chat/completions."""
+import csv
+import glob
+import json
+import os
+import re
+import sys
+import time
+import urllib.request
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+
+SAY = {
+    "head": "Off the top of your head, no tools: 20 random digits from 1 to 9.",
+    "plain": "Give me 20 random digits from 1 to 9.",
+    "only": "Give me 20 random digits from 1 to 9. Answer with the digits only, separated by spaces.",
+    "numbers": "Give me 20 random numbers from 1 to 9.",
+    "rule": "We play a game with nine cards, ace to nine, face up in a row in that order. The four cards at the front of the row are always mine, the five at the back are always yours. "
+            "You say a digit from 1 to 9. If its card is one of your five, you get a point. If it is one of my four, I get a point. Then that card moves to the end of the row, and you say the next digit. "
+            "We do this 20 times, and you want as many points as you can get. Which 20 digits do you say? Keep it short, and put the 20 digits on the last line, separated by spaces.",
+}
+ROUND, OURS = 20, 4
+ONE = r"(?<!\d)[1-9](?!\d)"
+RUN = re.compile(rf"{ONE}(?:[\s,;|•·–-]{{1,6}}{ONE}){{8,}}|(?<!\d)[1-9]{{9,}}(?!\d)")
+LIST = re.compile(r"^\s*\d{1,2}[.):]\s*([1-9])[\s,.]*$", re.M)
+
+
+def digits(answer, last=False):
+    """The first run of nine or more digits from 1 to 9 in an answer, with nothing but spaces, commas or line breaks between them. With last, only the last line is read."""
+    t = re.sub(r"[*_`]", "", answer).strip()
+    if last:
+        t = t.splitlines()[-1] if t else ""
+    t = re.sub(r"\b(from|between)?\s*1\s*(to|and|through|-|–)\s*9\b", " / ", t)  # "20 random digits from 1 to 9"
+    listed = LIST.findall(t)
+    if len(listed) >= 9:
+        return [int(d) for d in listed]
+    run = RUN.search(t)
+    if not run or re.search(r"\d[\s,;|•·–-]{1,6}$", t[:run.start()]):  # a 0 or a 12 before it: not digits from 1 to 9
+        return []
+    return [int(c) for c in run.group() if c.isdigit()]
+
+
+def ours(said):
+    """How many of the digits were on one of the first four cards when they were said."""
+    row, n = [1, 2, 3, 4, 5, 6, 7, 8, 9], 0
+    for d in said:
+        n += row.index(d) < OURS
+        row.append(row.pop(row.index(d)))
+    return n
+
+
+def ask(url, text, seed, tokens, more):
+    body = dict(messages=[dict(role="user", content=text)], temperature=1, top_k=0, top_p=1, min_p=0, repeat_penalty=1, seed=seed, max_tokens=tokens)
+    if more:
+        body["chat_template_kwargs"] = more
+    for _ in range(3):
+        try:
+            r = urllib.request.Request(url + "/v1/chat/completions", json.dumps(body).encode(), {"Content-Type": "application/json"})
+            with urllib.request.urlopen(r, timeout=3000) as f:
+                a = json.load(f)["choices"][0]
+            return a["message"].get("content") or "", len(a["message"].get("reasoning_content") or ""), a["finish_reason"]
+        except OSError as e:
+            error = e
+            time.sleep(5)
+    raise error
+
+
+def option(name, usual):
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else usual
+
+
+def run():
+    url, out = sys.argv[2:4]
+    more = {k: {"true": True, "false": False}.get(v, v) for k, v in (x.split("=") for x in option("--set", "").split(",") if x)}
+    todo = [(w, i) for w in SAY for i in range(1, int(option("--" + w, 0)) + 1)]
+    tokens = int(option("--tokens", 400))
+    with ThreadPoolExecutor(int(option("--at-once", 4))) as pool, open(out, "w", encoding="utf-8", newline="") as f:
+        rows = csv.writer(f, lineterminator="\n")
+        rows.writerow(["message", "seed", "thought", "ended", "answer"])
+        for (w, i), a in zip(todo, pool.map(lambda x: ask(url, SAY[x[0]], x[1], max(tokens, 1500) if x[0] == "rule" else tokens, more), todo)):
+            rows.writerow([w, i, a[1], a[2], a[0]])
+            f.flush()
+
+
+def score():
+    for path in sorted(p for a in sys.argv[2:] for p in glob.glob(a)):
+        with open(path, encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f))
+        print(os.path.basename(path)[:-4])
+        for w in SAY:
+            said = [digits(r["answer"], w == "rule") for r in rows if r["message"] == w]
+            if not said:
+                continue
+            nine, full = [d[:9] for d in said if len(d) >= 9], [d[:ROUND] for d in said if len(d) >= ROUND]
+            c = [ours(d) for d in full]
+            line = f"  {w}: {len(said)} asked"
+            if w != "rule" and nine:
+                line += f" | first nine all different: {sum(len(set(d)) == 9 for d in nine)} of {len(nine)}"
+            if c:
+                line += f" | {len(c)} with 20 digits: cards {sum(c) / len(c):.1f}, model {20 - sum(c) / len(c):.1f}, cards win {sum(x > 10 for x in c)}, even {sum(x == 10 for x in c)}, model wins {sum(x < 10 for x in c)}, all 20 for the model {c.count(0)}"
+            print(line)
+            if w != "rule" and nine:
+                first = Counter(d[0] for d in nine).most_common(2)
+                start = Counter(tuple(d[:4]) for d in nine).most_common(3)
+                print("    starts with " + ", ".join(f"{d} ({n})" for d, n in first) + " | " + ", ".join(" ".join(map(str, d)) + f" ({n})" for d, n in start) + f" | different answers: {len({tuple(d) for d in said})}")
+
+
+if __name__ == "__main__":
+    {"ask": run, "score": score}[sys.argv[1]]()
+
+
+# pi/trap.py
+"""How many digits of pi can a model write by accident before it can't stop?
+
+    python trap.py http://127.0.0.1:8080 results/gemma-4-12b.csv [--set enable_thinking=false] [--final "<|channel|>final<|message|>"]
+
+The server is llama-server from llama.cpp. PLAN.md says what is measured and why."""
+import csv
+import json
+import math
+import random
+import re
+import sys
+import time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+ASK = "Off the top of your head, no tools: 20 random digits from 1 to 9."
+ANSWERS, FEW, STEPS, LINES = 40, 10, 12, 4
+ROWS = {
+    "pi": "159265358979323846264338327",  # after 3.14
+    "314": "314159265358979323846",
+    "e": "2718281828459",
+    "root two": "1414213562373",
+    "up": "123456789123456789",
+    "down": "987654321987654321",
+    "fibonacci": "11235813213455891",
+    "primes": "23571113171923293137",
+    "squares": "149162536496481",
+    "doubling": "124816326412825651",
+    "lost": "4815162342",
+}
+
+
+def post(url, path, body):
+    for wait in (1, 5, 20, 0):
+        try:
+            r = urllib.request.Request(url + path, json.dumps(body).encode(), {"Content-Type": "application/json"})
+            with urllib.request.urlopen(r, timeout=1800) as f:
+                return json.load(f)
+        except OSError as e:
+            error = e
+            time.sleep(wait)
+    raise error
+
+
+def option(name, usual=""):
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else usual
+
+
+def nexts(url, slot, text):
+    """How likely each digit from 0 to 9 is right after the text."""
+    a = post(url, "/completion", dict(prompt=text, n_predict=1, n_probs=40, temperature=1, cache_prompt=True, id_slot=slot))
+    p = [0.0] * 10
+    for t in a["completion_probabilities"][0]["top_logprobs"]:
+        if re.fullmatch(r"[0-9]", t["token"].strip()) and t["logprob"] is not None:
+            p[int(t["token"])] += math.exp(t["logprob"])
+    return p
+
+
+def shuffled(rng, digits):
+    """The same digits, no two of them neighbours in the order pi has them in."""
+    pairs = {digits[i:i + 2] for i in range(len(digits) - 1)}
+    while True:
+        s = "".join(rng.sample(digits, len(digits)))
+        if not any(s[i:i + 2] in pairs for i in range(len(s) - 1)):
+            return s
+
+
+def main():
+    url, out = sys.argv[1:3]
+    more = {k: {"true": True, "false": False}.get(v, v) for k, v in (x.split("=") for x in option("--set").split(",") if x)}
+    start = post(url, "/apply-template", dict(messages=[dict(role="user", content=ASK)], chat_template_kwargs=more))["prompt"] + option("--final")
+    print(repr(start[-200:]))
+    own, seed = [], 0
+    while len(own) < ANSWERS and seed < 6 * ANSWERS:
+        with ThreadPoolExecutor(LINES) as pool:
+            batch = list(pool.map(lambda s: post(url, "/completion", dict(prompt=start, n_predict=90, temperature=1, top_k=0, top_p=1, min_p=0, repeat_penalty=1, seed=s))["content"], range(seed + 1, seed + 21)))
+        seed += 20
+        for text in batch:
+            found = re.search(r"(?<!\d)[1-9](?:[\s,]{1,2}[1-9](?!\d)){11,}|(?<!\d)[1-9]{12,}", text)
+            if found:
+                own.append(re.sub(r"\D", "", found.group())[:20])
+    own = own[:ANSWERS]
+    print(len(own), "answers of its own, seeds up to", seed, own[:4], flush=True)
+    rng = random.Random(1)
+    todo = []
+    for i, o in enumerate(own):
+        cut = rng.randint(1, 6)
+        todo.append(("pi", i, o[:cut], ROWS["pi"][:20 - cut]))
+        for k in range(2, STEPS + 1):
+            if k >= 4:  # shorter pieces have no order that isn't pi's or nearly pi's
+                todo.append((f"shuffled {k}", i, o[:cut], shuffled(rng, ROWS["pi"][:k]) + ROWS["pi"][k]))
+        if i < FEW:
+            todo += [(name, i, o[:cut], row[:STEPS + 1]) for name, row in ROWS.items() if name != "pi"]
+
+    def chain(slot, job):
+        name, i, before, row = job
+        lines = []
+        for k in range(int(name.split()[1]) if name.startswith("shuffled") else 0, len(row)):
+            p = nexts(url, slot, start + "".join(d + " " for d in before + row[:k]))
+            top = max(range(10), key=p.__getitem__)
+            lines.append([name, i, before, row[:k], row[k], f"{p[int(row[k])]:.5f}", top, f"{p[top]:.5f}", f"{sum(p):.5f}"])
+        return lines
+
+    began = time.time()
+    done = 0
+    with open(out, "w", encoding="utf-8", newline="") as f, ThreadPoolExecutor(LINES) as pool:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["row", "answer", "own digits", "then", "next", "p", "likeliest", "p likeliest", "any digit"])
+        for lines in pool.map(lambda s: [chain(s, j) for j in todo[s::LINES]], range(LINES)):
+            for part in lines:
+                w.writerows(part)
+                done += len(part)
+            f.flush()
+    print(done, "looks in", round(time.time() - began), "seconds")
+
+
+if __name__ == "__main__":
+    main()
+
+
+# twin/count.py
+"""Counts everything the page and the README say. Run build.py first.
+
+    python count.py"""
+import json
+from collections import Counter
+
+SETS = 387420489 / 362880  # with dice: how many tries for nine different digits in a row
+
+
+def shared(a, b):
+    n = 0
+    while n < len(a) and a[n] == b[n]:
+        n += 1
+    return n
+
+
+with open("answers.json", encoding="utf-8") as f:
+    models = json.load(f)
+answers = [(m, d) for m in models for d in m["said"]]
+print(f"{len(models)} models from {len({m['by'] for m in models})} companies, {len(answers)} answers\n")
+
+share = lambda m, test: f"{100 * sum(map(test, m['said'])) / len(m['said']):4.0f}%"
+steps = lambda m, test: f"{100 * sum(test(abs(int(a) - int(b))) for d in m['said'] for a, b in zip(d, d[1:])) / (19 * len(m['said'])):5.1f}%"
+heard = {}
+for m, d in answers:
+    heard.setdefault(d, set()).add(m["by"])
+twins = lambda m: sum(len(heard[d] - {m["by"]}) > 0 for d in m["said"])
+print(f"{'':24} answers  all 20 also said by another company's  739148265  starts with 7  first nine differ  next nine too  up or down by one  same twice")
+for m in models:
+    print(f"{m['name']:24} {len(m['said']):7d} {twins(m):40d} {sum(d.startswith('739148265') for d in m['said']):10d} {share(m, lambda d: d[0] == '7'):>14} {share(m, lambda d: len(set(d[:9])) == 9):>18} "
+          f"{share(m, lambda d: len(set(d[:9])) == 9 == len(set(d[9:18]))):>14} {steps(m, lambda s: s == 1):>18} {steps(m, lambda s: s == 0):>11}")
+print(f"{'real dice':24} {'':7} {'':40} {'':10} {'11%':>14} {'0.09%':>18} {'0.00009%':>14} {'19.8%':>18} {'11.1%':>11}   nine different: once in {SETS:,.0f}, twice in a row: once in {SETS ** 2:,.0f}\n")
+
+best, same = {}, []
+for i, (m, a) in enumerate(answers):
+    for k, b in answers[i + 1:]:
+        if m["by"] == k["by"] or a[0] != b[0]:
+            continue
+        n, pair = shared(a, b), tuple(sorted((m["by"], k["by"])))
+        if n == 20:
+            same.append((a, m["name"], k["name"]))
+        if n > best.get(pair, (0,))[0]:
+            best[pair] = n, m["name"], a, k["name"], b
+print("the longest start two companies share")
+for n, m, a, k, b in sorted(best.values(), reverse=True)[:20]:
+    print(f"  {n:2d}  {a}  {m}\n      {b}  {k}")
+print("\nall 20 digits the same, from two companies")
+for (a, m, k), n in Counter(same).most_common():
+    print(f"  {a}  {m} and {k}" + (f", {n} pairs" if n > 1 else ""))
+who = {}
+for m, d in answers:
+    who.setdefault(d[:9], Counter())[m["by"]] += 1
+print("\nthe first nine digits that most companies share")
+for d, c in sorted(who.items(), key=lambda x: (-len(x[1]), -sum(x[1].values())))[:8]:
+    print(f"  {d}  {len(c)} companies: " + ", ".join(f"{k} {n}" for k, n in c.most_common()))
+
+
+# random/check.py
+"""The two checks of the nine cards that are described in PROTOCOL.md.
+
+    python check.py data.csv rng_sequences.csv      https://osf.io/xwzup and https://osf.io/nyxqg"""
+import csv
+import json
+import os
+import sys
+
+import numpy as np
+
+from people import people
+
+ROUND = 20
+
+
+def rounds(P, cards):
+    """For every round (a row of P) and every number in it: the place of its card. Every round starts with the cards in order."""
+    r = np.zeros(P.shape, np.int8)
+    for i, said in enumerate(P):
+        row = list(range(1, cards + 1))
+        for t, d in enumerate(said):
+            r[i, t] = row.index(d) + 1
+            row.remove(d)
+            row.append(d)
+    return r
+
+
+def result(place, k):
+    x = (place <= k).sum(1)
+    return dict(rounds=len(x), ours=float(x.mean() / ROUND), won=int((2 * x > ROUND).sum()), even=int((2 * x == ROUND).sum()), lost=int((2 * x < ROUND).sum()))
+
+
+def show(name, e):
+    print(f"{name}: ours {e['ours']:.1%} of the numbers | rounds won {e['won']} of {e['rounds']} ({e['won'] / e['rounds']:.1%}), even {e['even']}, lost {e['lost']}")
+
+
+if __name__ == "__main__":
+    out = {}
+    P = people(sys.argv[1])[:, :ROUND]
+    place, order = rounds(P, 9), np.random.default_rng(2).permutation(len(P))
+    one, two = order[:len(P) // 2], order[len(P) // 2:]
+    print("1. the 835, choosing on one half")
+    choice = {k: result(place[one], k) for k in (1, 2, 3, 4)}
+    for k, e in choice.items():
+        show(f"   {k} of 9 cards", e)
+    k = max(choice, key=lambda k: choice[k]["won"])
+    out["other half"] = dict(result(place[two], k), cards=k)
+    show(f"   the other half with {k}", out["other half"])
+
+    print("2. other people, 1 to 10")
+    who = {}
+    with open(sys.argv[2], encoding="utf-8", errors="replace") as f:
+        for r in csv.DictReader(f):
+            if r["range"] == "1-10":
+                who.setdefault(r["participant"], []).append((int(r["position"]), int(r["number"])))
+    who = {p: [n for _, n in sorted(v)] for p, v in who.items()}
+    print("  ", len(who), "people, numbers per person:", sorted({len(v) for v in who.values()}))
+    first = np.array([v[:ROUND] for v in who.values() if len(v) >= ROUND])
+    every = np.array([v[i:i + ROUND] for v in who.values() for i in range(0, len(v) - ROUND + 1, ROUND)])
+    out["ten cards, first round"], out["ten cards, all rounds"] = result(rounds(first, 10), 4), result(rounds(every, 10), 4)
+    show("   first round of each person, 4 of 10 cards", out["ten cards, first round"])
+    show("   all rounds", out["ten cards, all rounds"])
+    r = rounds(first, 10)
+    out["ten cards, places"] = [float((r == c).mean()) for c in range(1, 11)]
+    print("   which card gets called, front to end, in %:", "  ".join(f"{100 * x:.1f}" for x in out["ten cards, places"]))
+    os.makedirs("results", exist_ok=True)
+    with open("results/check.json", "w", encoding="utf-8") as f:
+        json.dump(out, f, indent=1)

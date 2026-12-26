@@ -3,32 +3,45 @@ const $ = id => document.getElementById(id);
 const add = (parent, tag, name, text) => { const e = document.createElement(tag); if (name) e.className = name; if (text) e.textContent = text; parent.append(e); return e; };
 const NUMBER = /(?<![\d.,])(\$?)38(?!\d|\.\d)/g;
 
-// every line of the thoughts: where it stands on the page, how many words, flips and Dones there are up to its end, and which way it was last written
-let lines = [], at = [];
+// lines: element, words before it, words up to its end. marks: every "38" and "$38", with the flips so far and which way it's written
+let lines = [], marks = [], dones = [], at = { lines: [], marks: [], dones: [] };
 function build(text) {
   const box = $("story"); box.textContent = "";
-  let words = 0, flips = 0, dones = 0, way = null;
+  let words = 0, flips = 0, way = null;
   for (const line of text.split("\n")) {
     if (!line.trim()) continue;
     const p = add(box, "p"); let last = 0;
     for (const m of line.matchAll(NUMBER)) {
-      p.append(line.slice(last, m.index)); add(p, "b", m[1] ? "d" : "", m[0]); last = m.index + m[0].length;
-      const dollar = m[1] === "$";
-      if (way === null ? dollar : dollar !== way) { if (way !== null) flips++; way = dollar; }
+      const dollar = m[1] === "$", b = add(p, "b", dollar ? "d" : "", m[0]);
+      b.before(line.slice(last, m.index)); last = m.index + m[0].length;
+      if (way === null && !dollar) continue;
+      if (way !== null && dollar !== way) flips++;
+      way = dollar; marks.push([b, flips, way]);
     }
     p.append(line.slice(last));
-    const w = line.trim().split(/\s+/); words += w.length; dones += w.filter(x => x === "Done.").length;
-    lines.push([p, words, flips, dones, way]);
+    const w = line.trim().split(/\s+/), n = w.filter(x => x === "Done.").length;
+    lines.push([p, words, words + w.length]); words += w.length;
+    if (n) dones.push([p, (dones.length ? dones[dones.length - 1][1] : 0) + n]);
   }
 }
 const topOf = e => e.getBoundingClientRect().top + scrollY;
-function measure() { at = lines.map(x => topOf(x[0])); show(); }
+function measure() {
+  const box = $("story").getBoundingClientRect();
+  at.lines = lines.map(([p, a, b]) => { const r = p.getBoundingClientRect(); return [r.top + scrollY, r.bottom + scrollY, a, b]; });
+  at.marks = marks.map(([b]) => { const r = b.getBoundingClientRect(); return r.top + scrollY + r.height * (r.left - box.left) / box.width; });   // from left to right within a line
+  at.dones = dones.map(([p]) => p.getBoundingClientRect().bottom + scrollY);
+  show();
+}
+function above(list, y, key) {
+  let a = 0, b = list.length;
+  while (a < b) { const m = (a + b) >> 1; if (key(list[m]) <= y) a = m + 1; else b = m; }
+  return a;
+}
 function show() {
-  const y = scrollY + innerHeight * .75; let a = 0, b = at.length;
-  while (a < b) { const m = (a + b) >> 1; if (at[m] <= y) a = m + 1; else b = m; }
-  const [, words, flips, dones, way] = a ? lines[a - 1] : [0, 0, 0, 0, null];
-  $("words").textContent = words.toLocaleString("en-US"); $("flips").textContent = flips; $("dones").textContent = dones;
-  $("sign").classList.toggle("on", !!way);
+  const y = scrollY + innerHeight * .7, l = at.lines[above(at.lines, y, x => x[0]) - 1], m = above(at.marks, y, x => x), d = above(at.dones, y, x => x);
+  $("words").textContent = (l ? Math.round(l[2] + (l[3] - l[2]) * Math.min(1, (y - l[0]) / (l[1] - l[0]))) : 0).toLocaleString("en-US");
+  $("flips").textContent = m ? marks[m - 1][1] : 0; $("dones").textContent = d ? dones[d - 1][1] : 0;
+  $("sign").classList.toggle("on", !!m && marks[m - 1][2]);
 }
 
 let rolling = 0;

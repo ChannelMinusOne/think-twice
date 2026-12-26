@@ -39,4 +39,12 @@ video, .wide { width: 100%; height: auto; display: block; border-radius: 12px; m
 .bar { display: flex; height: 26px; border-radius: 4px; overflow: hidden; background: var(--line); min-width: 120px; }
 .bar i { display: block; height: 100%; }
 ul { padding-left: 20px; margin: 0 0 14px; } li { margin: 0 0 8px; }
+@media (max-width: 560px) {
+  #game .scroll table, #game .scroll thead, #game .scroll tbody { display: block; }
+  #game .scroll tr { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); }
+  #game .scroll thead tr { border-top: 0; }
+  #game .scroll td, #game .scroll th { text-align: left; border-top: 0; padding-left: 0; }
+  #game .scroll td:first-child { grid-column: 1 / -1; padding-bottom: 2px; }
+  #game .scroll thead th:first-child { display: none; }
+}
 @media (max-width: 460px) { html { font-size: 17px; } #game { padding: 22px 18px 24px; } #game .question { font-size: 20px; } td, th { padding-left: 5px; padding-right: 5px; } .unit { display: none; } }

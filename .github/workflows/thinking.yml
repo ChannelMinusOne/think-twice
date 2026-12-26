@@ -1,0 +1,24 @@
+# The same traps, but the model may think out loud first. A check from RULES.md.
+name: thinking allowed
+on: workflow_dispatch
+jobs:
+  answer:
+    strategy:
+      fail-fast: false
+      matrix:
+        laps: [1, 2, 3, 4]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache/restore@v4
+        with: { path: work/lib, key: "lib-arm-c7a2009", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: work/q8.gguf, key: "dory2-q8-9cbc59e3", fail-on-cache-miss: true }
+      - run: bash build.sh
+      - run: |
+          python3 questions.py 0 20 think | grep -e "-trap-" > q.tsv
+          work/answer work/q8.gguf q.tsv ${{ matrix.laps }} 4000 10 4 > think-${{ matrix.laps }}.tsv
+          python3 score.py think-${{ matrix.laps }}.tsv
+      - uses: actions/upload-artifact@v4
+        with: { name: "think-${{ matrix.laps }}", path: "think-${{ matrix.laps }}.tsv" }

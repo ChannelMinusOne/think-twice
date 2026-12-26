@@ -1,0 +1,22 @@
+# The first 120 questions with NVIDIA's unrounded file. A check from RULES.md. On ARM it was too slow and got cut off after two hours.
+name: unrounded
+on: workflow_dispatch
+jobs:
+  answer:
+    strategy:
+      fail-fast: false
+      matrix:
+        laps: [1, 2, 3, 4]
+        part: [0, 1]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash build.sh bf16 && rm work/q8.gguf
+      - run: |
+          python3 questions.py 0 20 now | awk -v p=${{ matrix.part }} '(NR - 1) % 2 == p' > q.tsv
+          wc -l q.tsv
+          work/answer work/bf16.gguf q.tsv ${{ matrix.laps }} 24 12 4 > unrounded-${{ matrix.laps }}.${{ matrix.part }}.tsv
+          python3 score.py unrounded-${{ matrix.laps }}.${{ matrix.part }}.tsv
+      - uses: actions/upload-artifact@v4
+        with: { name: "unrounded-${{ matrix.laps }}.${{ matrix.part }}", path: "unrounded-${{ matrix.laps }}.${{ matrix.part }}.tsv" }

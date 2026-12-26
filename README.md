@@ -47,8 +47,9 @@ By our rule (right in at least 90% of the games) one lap can't follow a single s
 ## Checks
 
 - **Other last words** ("Reply with just the number."), all 600 questions: right 25%, 77%, 87%, 92%, fell for it 37%, 10%, 1%, 1%, saw a trap in a plain question 2%, 15%, 13%, 7% with 1, 2, 3 and 4 laps.
+- **Thinking allowed**, 60 traps, at most 4,000 tokens: 51, 55, 58 and 58 of 60 right with 1, 2, 3 and 4 laps. The other 9, 5, 2 and 2 weren't finished by then. Not one finished answer was wrong.
 - **Two ordinary models of the same size**, which have no laps (added after the first results were in, not in the rules): NVIDIA's Nemotron 3 Nano 4B gets 61% of the traps right, falls for 17% and sees a trap in 15% of the plain questions; Qwen3.5 4B gets 63% of the traps right, falls for 12% and sees a trap in 18% of the plain questions.
-- Still running: the unrounded file and thinking allowed. The numbers go here when they're in, whatever they are.
+- Still running: the unrounded file. The numbers go here when they're in, whatever they are.
 
 ## What we expected and what we got
 

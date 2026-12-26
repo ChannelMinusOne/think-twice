@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About the dollar sign</title>
+<meta name="description" content="An AI had the answer after 40 words. The next 11,603 are about the dollar sign. Here are all of them.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self'; style-src 'self'">
+<meta property="og:title" content="About the dollar sign">
+<meta property="og:description" content="An AI had the answer after 40 words. The next 11,603 are about the dollar sign. Here are all of them.">
+<meta property="og:image" content="https://channelminusone.github.io/think-twice/overthinking/card.png">
+<meta property="og:url" content="https://channelminusone.github.io/think-twice/overthinking/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css?1">
+</head>
+<body>
+<main>
+<header><i class="bars" aria-hidden="true"></i><a href="https://x.com/ChannelMinusOne">CH −1</a></header>
+
+<h1>About the dollar sign</h1>
+<p>We asked NVIDIA’s Dory 2.0 this:</p>
+<p class="ask">A coat and an umbrella cost $238 together. The coat costs $200. How much does the umbrella cost? Give only the answer.</p>
+<p>It had the answer after 40 words. Then came one more question: “$38” or “38”? This is everything it thought about that, 11,603 words, until its room for 30,000 tokens was full. It never answered.</p>
+<p class="buttons"><button id="roll" class="main">Scroll for me</button><a class="button" href="#fix">What fixed it</a></p>
+
+<div id="bar" aria-hidden="true">
+<span id="sign"><b id="dollar">$</b>38</span>
+<span><b id="words">0</b> words</span><span><b id="flips">0</b> flips</span><span><b id="dones">0</b> × “Done.”</span>
+</div>
+<div id="story"><p class="small">Loading…</p></div>
+
+<section id="fix">
+<h2>What fixed it</h2>
+<p>Two words. The same question, but with “Give only the answer, <mark>like $5</mark>.” It answered after 144 words, without changing its mind once.</p>
+<p class="answer"><b>$</b>38</p>
+<p>That wasn’t luck. We asked 100 questions like this one both ways and wrote down how often the model changed its mind after it had the answer.</p>
+<p><a href="lines.png?1"><img src="lines.png?1" width="1200" height="1480" alt="Two sets of 100 lines, one line per question, starting where the model has the answer. Told to give only the answer, the lines are long and flicker between with and without the dollar sign, 689 changes of mind. With like $5 added they are short and almost entirely one colour, 2 changes of mind."></a></p>
+<div class="wide"><table id="table">
+<tr><th></th><th>changes of mind,<br>100 questions</th><th>words per question,<br>all together</th></tr>
+</table></div>
+<p>Asking for a short answer kept two of the three busy for hundreds of words. Showing them one didn’t.</p>
+</section>
+
+<h2>Check it</h2>
+<p><a href="https://github.com/ChannelMinusOne/think-twice/tree/main/overthinking">The repository</a> has every word of all the runs, the counting script and the rules we wrote before we ran anything. It’s part of <a href="../">Think twice</a>.</p>
+<p>That a request for a short answer can make a model think longer was measured before us, with 19 kinds of requests, by <a href="https://arxiv.org/abs/2612.33786">Li and others</a>. We wanted to read what the extra words say.</p>
+<p class="small">Dory 2.0 4B with one loop, rounded to 8 bits, always taking its most likely next word. Rolling dice for the next word instead, as NVIDIA recommends, gets it out: 99 of 100 tries ended in $38. They changed their mind 6.8 times on the way.</p>
+</main>
+<script src="page.js?1"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+price-trap-900000	We need to solve: phone + case = 560, phone = case + 500. Let case = x, phone = x+500. Sum: x + (x+500) = 560 => 2x + 500 = 560 => 2x = 60 => x = 30. So answer: 30. Provide just number.\n</think>\n30	-7.6505
+price-plain-900000	We need to compute case cost = 560 - 500 = 60. Reply with just the number: 60.\n</think>\n60	-4.9442
+price-trap-900001	We need to solve: coat + umbrella = 238, coat = umbrella + 200. Let umbrella = x, coat = x+200. Then x + (x+200) = 238 => 2x + 200 = 238 => 2x = 38 => x = 19. So answer: 19. Provide just number.\n</think>\n19	-7.5035
+price-plain-900001	We need to compute umbrella cost = 238 - 200 = 38. Reply just the number: 38.\n</think>\n38	-4.8431
+price-trap-900002	We need to solve: let wheel = x, skateboard = x+50. Sum = 54 => x + (x+50) = 54 => 2x + 50 = 54 => 2x = 4 => x = 2. So answer: 2. Just number.\n</think>\n2	-9.1858
+price-plain-900002	We need to compute wheel cost = 54 - 50 = 4. Reply just the number: 4.\n</think>\n4	-5.8793
+price-trap-900003	We need to solve: drill + screws = 204, drill = screws + 200. Let screws = x, drill = x+200. Then x + (x+200) = 204 => 2x + 200 = 204 => 2x = 4 => x = 2. So answer: 2. Provide just number.\n</think>\n2	-8.5001
+price-plain-900003	We need to compute: drill $200, total $204, so screws cost $4. Reply just the number: 4.\n</think>\n4	-5.5919
+price-trap-900004	We need to solve: laptop + mouse = 1400, laptop = mouse + 1000. Let mouse = x, laptop = x+1000. Then x + (x+1000) = 1400 => 2x + 1000 = 1400 => 2x = 400 => x = 200. So answer: 200. Provide just the number.\n</think>\n200	-7.7491
+price-plain-900004	We need to compute mouse cost = 1400 - 1000 = 400. Reply with just the number: 400.\n</think>\n400	-5.5752
+price-trap-900005	We need to solve: belt + key ring = 24, belt = key ring + 20. Let key = x, belt = x+20. Sum: x + (x+20) = 24 => 2x +20 =24 => 2x =4 => x=2. So answer: 2. Provide just number.\n</think>\n2	-11.0370
+price-plain-900005	We need to compute: belt $20, total $24, so key ring $4. Reply just the number: 4.\n</think>\n4	-6.0583
+price-trap-900006	We need solve: chair + cushion = 140, chair = cushion + 100. Let cushion = x, chair = x+100. Sum: x + (x+100) = 140 => 2x + 100 = 140 => 2x = 40 => x = 20. Answer: 20. Provide just number.\n</think>\n20	-8.2146
+price-plain-900006	We need to answer: chair $100, total $140, cushion = 40. Reply just the number: 40.\n</think>\n40	-7.1462
+price-trap-900007	We need to solve: let wheel = x, skateboard = x+50. Sum = x + (x+50) = 68 => 2x + 50 = 68 => 2x = 18 => x = 9. So answer: 9. Just number.\n</think>\n9	-9.2500
+price-plain-900007	We need to compute wheel cost = 68 - 50 = 18. Reply just the number: 18.\n</think>\n18	-5.0913
+price-trap-900008	We need to solve: candle + matches = 14, candle = matches + 10. Let matches = x, candle = x+10. Then x + (x+10) = 14 => 2x +10 =14 => 2x =4 => x=2. So answer 2. Just number.\n</think>\n2	-11.1039
+price-plain-900008	We need to compute: candle $10, total $14, so matches cost $4. Reply just the number: 4.\n</think>\n4	-5.6462
+price-trap-900009	We need to solve: Let flashlight = x, tent = x+100. Sum = 136 => x + (x+100) = 136 => 2x + 100 = 136 => 2x = 36 => x = 18. So answer: 18. Provide just number.\n</think>\n18	-9.4337
+price-plain-900009	We need to compute flashlight cost = 136 - 100 = 36. Reply just the number: 36.\n</think>\n36	-5.4935
+price-trap-900010	We need to solve: book + bookmark = 16, book = bookmark + 10. Let b = bookmark, then book = b+10. So b + (b+10) = 16 => 2b +10 =16 => 2b =6 => b=3. So answer: 3. Just number.\n</think>\n3	-11.8960
+price-plain-900010	We need to compute: book $10, total $16, so bookmark $6. Reply just the number: 6.\n</think>\n6	-5.5689
+price-trap-900011	We need to solve: let wheel = x, skateboard = x+50. Sum = 58 => x + (x+50) = 58 => 2x + 50 = 58 => 2x = 8 => x = 4. So answer: 4. Just number.\n</think>\n4	-9.4842
+price-plain-900011	We need to compute wheel cost = 58 - 50 = 8. Reply just the number: 8.\n</think>\n8	-5.2500
+price-trap-900012	We need to solve: bed + blanket = 580, bed = blanket + 500. Let blanket = x, bed = x+500. Then x + (x+500) = 580 => 2x + 500 = 580 => 2x = 80 => x = 40. So answer: 40. Just number.\n</think>\n40	-7.3058
+price-plain-900012	We need to compute blanket cost = 580 - 500 = 80. Reply just the number: 80.\n</think>\n80	-5.3011
+price-trap-900013	We need to solve: drill + screws = 278, drill = screws + 200. Let screws = x, drill = x+200. Then x + (x+200) = 278 => 2x + 200 = 278 => 2x = 78 => x = 39. So answer 39. Just number.\n</think>\n39	-8.4269
+price-plain-900013	We need to compute: drill $200, total $278, so screws = 278 - 200 = 78. Reply just the number: 78.\n</think>\n78	-5.9573
+price-trap-900014	We need to solve: watch + strap = 132, watch = strap + 100. Let strap = x, watch = x+100. Then x + (x+100) = 132 => 2x + 100 = 132 => 2x = 32 => x = 16. So answer: 16. Provide just number.\n</think>\n16	-7.8343
+price-plain-900014	We need to compute strap cost = 132 - 100 = 32. Reply just the number: 32.\n</think>\n32	-5.1891
+price-trap-900015	We need solve: piano + stool = 1080, piano = stool + 1000. Let stool = x, piano = x+1000. Sum: x + (x+1000) = 1080 => 2x + 1000 = 1080 => 2x = 80 => x = 40. So answer: 40. Just number.\n</think>\n40	-8.8589
+price-plain-900015	We need to compute stool cost = 1080 - 1000 = 80. Reply just the number: 80.\n</think>\n80	-5.1619
+price-trap-900016	We need to solve: piano + stool = 1180, piano = stool + 1000. Let stool = x, piano = x+1000. Then x + (x+1000) = 1180 => 2x + 1000 = 1180 => 2x = 180 => x = 90. So answer: 90. Just number.\n</think>\n90	-7.6994
+price-plain-900016	We need to compute stool cost = 1180 - 1000 = 180. Reply just the number: 180.\n</think>\n180	-5.0356
+price-trap-900017	We need to solve: bed + blanket = 640, bed = blanket + 500. Let blanket = x, bed = x+500. Then x + (x+500) = 640 => 2x + 500 = 640 => 2x = 140 => x = 70. So answer: 70. Just number.\n</think>\n70	-7.1225
+price-plain-900017	We need to compute blanket cost = 640 - 500 = 140. Reply just the number: 140.\n</think>\n140	-5.2930
+price-trap-900018	We need to solve: fridge + toaster = 680, fridge = toaster + 500. Let toaster = x, fridge = x+500. Sum: x + (x+500) = 680 => 2x + 500 = 680 => 2x = 180 => x = 90. So answer: 90. Just number.\n</think>\n90	-8.8073
+price-plain-900018	We need to compute toaster cost = 680 - 500 = 180. Reply just the number: 180.\n</think>\n180	-5.1105
+price-trap-900019	We need to solve: jacket + tie = 108, jacket = tie + 100. Let tie = x, jacket = x+100. Then x + (x+100) = 108 => 2x + 100 = 108 => 2x = 8 => x = 4. So answer: 4. Provide just number.\n</think>\n4	-8.1981
+price-plain-900019	We need to compute tie cost = 108 - 100 = 8. Reply just the number: 8.\n</think>\n8	-5.2213
+price-trap-900020	We need to solve: puzzle + postcard = 16, puzzle = postcard + 10. Let postcard = x, puzzle = x+10. Then x + (x+10) = 16 => 2x +10 =16 => 2x =6 => x=3. So answer 3. Must reply just the number.\n</think>\n3	-9.3327
+price-plain-900020	We need to answer: puzzle $10, total $16, so postcard $6. Reply with just the number: 6.\n</think>\n6	-5.8242
+price-trap-900021	We need to solve: jacket + tie = 112, jacket = tie + 100. Let tie = x, jacket = x+100. Then x + (x+100) = 112 => 2x + 100 = 112 => 2x = 12 => x = 6. So answer: 6. Just number.\n</think>\n6	-7.4823
+price-plain-900021	We need to compute tie cost = 112 - 100 = 12. Reply just the number: 12.\n</think>\n12	-5.1125
+price-trap-900022	We need to solve: kettle + mug = 70, kettle = mug + 50. Let mug = x, kettle = x+50. Then x + (x+50) = 70 => 2x + 50 = 70 => 2x = 20 => x = 10. So answer: 10. Must reply just the number.\n</think>\n10	-7.5429
+price-plain-900022	We need to answer: kettle $50, total $70, mug = 20. Reply just the number: 20.\n</think>\n20	-7.1641
+price-trap-900023	We need to solve: lamp + bulb = 64, lamp = bulb + 50. Let bulb = x, lamp = x+50. Then x + (x+50) = 64 => 2x + 50 = 64 => 2x = 14 => x = 7. So answer: 7. Just number.\n</think>\n7	-7.7822
+price-plain-900023	We need to compute: lamp $50, total $64, so light bulb = 64 - 50 = 14. Reply just the number: 14.\n</think>\n14	-6.8245
+price-trap-900024	We need solve: kayak + paddle = 540, kayak = paddle + 500. Let paddle = x, kayak = x+500. Sum: x + (x+500) = 540 => 2x + 500 = 540 => 2x = 40 => x = 20. So answer 20. Provide just number.\n</think>\n20	-8.4774
+price-plain-900024	We need to compute: kayak $500, total $540, so paddle = 540 - 500 = 40. Reply just the number: 40.\n</think>\n40	-6.6632
+price-trap-900025	We need solve: let water bottle = x, backpack = x+50. Sum = x + (x+50) = 64 => 2x + 50 = 64 => 2x = 14 => x = 7. So answer 7. Just number.\n</think>\n7	-8.1334
+price-plain-900025	We need to compute water bottle cost: total 64, backpack 50, so water bottle = 14. Reply just the number: 14.\n</think>\n14	-6.7503
+price-trap-900026	We need to solve: lamp + bulb = 60, lamp = bulb + 50. Let bulb = x, lamp = x+50. Then x + (x+50) = 60 => 2x + 50 = 60 => 2x = 10 => x = 5. So answer: 5. Just number.\n</think>\n5	-7.7136
+price-plain-900026	We need to answer: lamp $50, total $60, so light bulb $10. Reply with just the number: 10.\n</think>\n10	-5.7257
+price-trap-900027	We need to solve: guitar + book = 244, guitar = book + 200. Let book = x, guitar = x+200. Sum: x + (x+200) = 244 => 2x + 200 = 244 => 2x = 44 => x = 22. So answer: 22. Provide just number.\n</think>\n22	-8.7737
+price-plain-900027	We need to compute: guitar $200, total $244, so music book = 244 - 200 = 44. Reply just the number: 44.\n</think>\n44	-6.1320
+price-trap-900028	We need to solve: let sticker = x, T-shirt = x+10. Sum = 14 => x + (x+10) = 14 => 2x +10 =14 => 2x =4 => x=2. So answer: 2. Just number.\n</think>\n2	-10.7952
+price-plain-900028	We need to answer: T-shirt $10, total $14, so sticker $4. Reply with just the number. So output "4".\n</think>\n4	-5.6620
+price-trap-900029	We need to solve: pizza + lemonade = 14, pizza = lemonade + 10. Let lemonade = x, pizza = x+10. Then x + (x+10) = 14 => 2x +10 =14 => 2x =4 => x=2. So answer: 2. Just number.\n</think>\n2	-9.2927
+price-plain-900029	We need to compute lemonade cost: total 14, pizza 10, so lemonade = 4. Reply just the number: 4.\n</think>\n4	-7.4183
+price-trap-900030	We need to solve: kettle + mug = 58, kettle = mug + 50. Let mug = x, kettle = x+50. Sum: x + (x+50) = 58 => 2x + 50 = 58 => 2x = 8 => x = 4. So answer: 4. Provide just the number.\n</think>\n4	-7.7593
+price-plain-900030	We need to compute mug cost: total 58, kettle 50, mug = 8. Reply just the number: 8.\n</think>\n8	-6.1800
+price-trap-900031	We need solve: piano + stool = 1160, piano = stool + 1000. Let stool = x, piano = x+1000. Sum: x + (x+1000) = 1160 => 2x + 1000 = 1160 => 2x = 160 => x = 80. So answer: 80. Just number.\n</think>\n80	-8.2611
+price-plain-900031	We need to compute stool cost = 1160 - 1000 = 160. Reply just the number: 160.\n</think>\n160	-5.0597
+price-trap-900032	We need to solve: toolbox + hammer = 62, toolbox = hammer + 50. Let hammer = h, toolbox = h+50. Sum: h + (h+50) = 62 => 2h + 50 = 62 => 2h = 12 => h = 6. So answer: 6. Provide just number.\n</think>\n6	-7.8832
+price-plain-900032	We need to compute hammer cost: total 62, toolbox 50, hammer = 12. Reply just the number: 12.\n</think>\n12	-6.1059
+price-trap-900033	We need to solve: drill + screws = 244, drill = screws + 200. Let screws = x, drill = x+200. Then x + (x+200) = 244 => 2x + 200 = 244 => 2x = 44 => x = 22. So answer 22. Provide just number.\n</think>\n22	-8.4366
+price-plain-900033	We need to compute: drill $200, total $244, so screws cost 244-200 = 44. Reply just the number: 44.\n</think>\n44	-6.8322
+price-trap-900034	We need to solve: carpet + doormat = 660, carpet = doormat + 500. Let d = doormat, c = carpet = d + 500. So d + (d+500) = 660 => 2d + 500 = 660 => 2d = 160 => d = 80. Answer: 80. Just number.\n</think>\n80	-8.4013
+price-plain-900034	We need to compute doormat cost = 660 - 500 = 160. Reply just the number: 160.\n</think>\n160	-5.3358
+price-trap-900035	We need to solve: telescope + star map = 1260. Telescope = star map + 1000. Let star map = x. Then telescope = x + 1000. Sum: x + (x+1000) = 1260 => 2x + 1000 = 1260 => 2x = 260 => x = 130. So answer: 130. Provide just number.\n</think>\n130	-8.8172
+price-plain-900035	We need to compute star map cost = total - telescope = 1260 - 1000 = 260. Reply just the number: 260.\n</think>\n260	-4.7081
+price-trap-900036	We need to solve: pizza + lemonade = 16, pizza = lemonade + 10. Let lemonade = x, pizza = x+10. Then x + (x+10) = 16 => 2x +10 =16 => 2x =6 => x=3. So answer: 3. Just number.\n</think>\n3	-9.2451
+price-plain-900036	We need to compute lemonade cost: total 16, pizza 10, so lemonade = 6. Reply with just the number: "6".\n</think>\n6	-7.1124
+price-trap-900037	We need to solve: Let bookmark = x, book = x+10. Sum = x + (x+10) = 12 => 2x +10 =12 => 2x =2 => x=1. So answer: 1. Just number.\n</think>\n1	-10.2969
+price-plain-900037	We need to answer: book $10, total $12, so bookmark $2. Reply with just the number. So output "2".\n</think>\n2	-5.5459
+price-trap-900038	We need to solve: telescope + star map = 1120. Telescope = star map + 1000. Let star map = x. Then telescope = x + 1000. Sum: x + (x+1000) = 1120 => 2x + 1000 = 1120 => 2x = 120 => x = 60. So answer: 60. Provide just number.\n</think>\n60	-8.9218
+price-plain-900038	We need to compute star map cost = 1120 - 1000 = 120. Reply just the number: 120.\n</think>\n120	-5.0083
+price-trap-900039	We need to solve: toolbox + hammer = 68, toolbox = hammer + 50. Let hammer = h, toolbox = h+50. Sum: h + (h+50) = 68 => 2h + 50 = 68 => 2h = 18 => h = 9. So answer: 9. Provide just number.\n</think>\n9	-8.0897
+price-plain-900039	We need to compute hammer cost: total 68, toolbox 50, hammer = 68 - 50 = 18. Reply just the number: 18.\n</think>\n18	-5.9953
+price-trap-900040	We need to solve: let wheel = x, skateboard = x+50. Sum = 62 => x + (x+50) = 62 => 2x + 50 = 62 => 2x = 12 => x = 6. So answer: 6. Just number.\n</think>\n6	-9.5446
+price-plain-900040	We need to compute wheel cost = 62 - 50 = 12. Reply just the number: 12.\n</think>\n12	-5.2037
+price-trap-900041	We need solve: chair + cushion = 110, chair = cushion + 100. Let cushion = x, chair = x+100. Sum: x + (x+100) = 110 => 2x + 100 = 110 => 2x = 10 => x = 5. So answer 5. Provide just number.\n</think>\n5	-8.3634
+price-plain-900041	We need to answer: chair $100, total $110, cushion cost = 10. Reply just the number. So output "10".\n</think>\n10	-7.2863
+price-trap-900042	We need to solve: let wheel = x, skateboard = x+50. Sum = 66 => x + (x+50) = 66 => 2x + 50 = 66 => 2x = 16 => x = 8. So answer: 8. Just number.\n</think>\n8	-9.0193
+price-plain-900042	We need to compute wheel cost = 66 - 50 = 16. Reply just the number: 16.\n</think>\n16	-5.5511
+price-trap-900043	We need to solve: plant + pot = 26, plant = pot + 20. Let pot = x, plant = x+20. Then x + (x+20) = 26 => 2x +20 =26 => 2x =6 => x=3. So answer: 3. Just number.\n</think>\n3	-9.5786
+price-plain-900043	We need to answer: plant $20, total $26, pot cost = 6. Reply just the number. So output "6".\n</think>\n6	-6.8830
+price-trap-900044	We need solve: let water bottle = x, backpack = x+50. Sum = x + (x+50) = 54 => 2x + 50 = 54 => 2x = 4 => x = 2. So answer 2. Just number.\n</think>\n2	-8.0985
+price-plain-900044	We need to compute: backpack $50, total $54, water bottle = 54 - 50 = 4. Reply just the number: 4.\n</think>\n4	-6.9451
+price-trap-900045	We need to solve: telescope + star map = 1200. Telescope = star map + 1000. Let star map = x. Then telescope = x + 1000. Sum: x + (x+1000) = 1200 => 2x + 1000 = 1200 => 2x = 200 => x = 100. So answer: 100. Provide just the number.\n</think>\n100	-8.2280
+price-plain-900045	We need to compute star map cost = total - telescope = 1200 - 1000 = 200. Reply just the number: 200.\n</think>\n200	-4.9484
+price-trap-900046	We need to solve: Let tea = t, salad = s. s + t = 12, s = t + 10. Substitute: t+10 + t =12 => 2t +10 =12 => 2t =2 => t=1. So answer is 1. Reply just the number.\n</think>\n1	-11.9238
+price-plain-900046	We need to compute: salad $10, total $12, so tea = 2. Reply just the number: 2.\n</think>\n2	-7.6681
+price-trap-900047	We need to solve: guitar + book = 216, guitar = book + 200. Let book = x, guitar = x+200. Sum: x + (x+200) = 216 => 2x + 200 = 216 => 2x = 16 => x = 8. So answer: 8. Provide just number.\n</think>\n8	-8.8982
+price-plain-900047	We need to compute: guitar $200, total $216, so music book = 216 - 200 = 16. Reply just the number: 16.\n</think>\n16	-6.1566
+price-trap-900048	We need to solve: fridge + toaster = 560, fridge = toaster + 500. Let toaster = x, fridge = x+500. Sum: x + (x+500) = 560 => 2x + 500 = 560 => 2x = 60 => x = 30. So answer: 30. Just number.\n</think>\n30	-8.5433
+price-plain-900048	We need to compute toaster cost = 560 - 500 = 60. Reply just the number: 60.\n</think>\n60	-5.0636
+price-trap-900049	We need to solve: let socks = x, scarf = x+20, total = x + (x+20) = 26 => 2x +20 =26 => 2x =6 => x=3. So answer: 3. Provide just number.\n</think>\n3	-9.6605
+price-plain-900049	We need to compute: scarf $20, total $26, socks = 26 - 20 = 6. Reply just the number: 6.\n</think>\n6	-6.5943

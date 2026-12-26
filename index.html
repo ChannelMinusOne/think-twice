@@ -46,6 +46,9 @@
   <p>After one swap it always knows, as long as it has two laps. After the second it’s right in about 66 of 100 games, and by the fifth it might as well guess. Another lap doesn’t buy another swap. 240 games for each line.</p>
   <p class="soft small">Others have been here before us. In 2023 <a href="https://arxiv.org/abs/2306.17840">Statler</a> played it with GPT-3. In November <a href="https://arxiv.org/abs/2611.25210">a paper</a> taught a 4B model to follow 50 swaps on video, by giving it a memory that runs along with the film. Sending everything through the model a second time didn’t help there either.</p>
 
+  <h2>And if it may think out loud?</h2>
+  <p>Then it fell for none of the traps it finished, not even with one lap. But it can get stuck on something much smaller. Here are <a href="overthinking/">11,603 words about a dollar sign</a>.</p>
+
   <h2>How we did it</h2>
   <ul>
     <li>The model is <a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF">NVIDIA-Nemotron-Labs-Dory2.0-4B</a>, rounded to 8 bits. It isn’t allowed to think out loud here, it has to answer at once. Only the number of laps changes.</li>

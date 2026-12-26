@@ -47,9 +47,9 @@ By our rule (right in at least 90% of the games) one lap can't follow a single s
 ## Checks
 
 - **Other last words** ("Reply with just the number."), all 600 questions: right 25%, 77%, 87%, 92%, fell for it 37%, 10%, 1%, 1%, saw a trap in a plain question 2%, 15%, 13%, 7% with 1, 2, 3 and 4 laps.
+- **NVIDIA's unrounded file**, the first 120 questions: 116, 117, 120, 119 of 120 answers are word for word the same as with 8 bits. Fell for it: 42%, 8%, 5%, 5%.
 - **Thinking allowed**, 60 traps, at most 4,000 tokens: 51, 55, 58 and 58 of 60 right with 1, 2, 3 and 4 laps. The other 9, 5, 2 and 2 weren't finished by then. Not one finished answer was wrong.
 - **Two ordinary models of the same size**, which have no laps (added after the first results were in, not in the rules): NVIDIA's Nemotron 3 Nano 4B gets 61% of the traps right, falls for 17% and sees a trap in 15% of the plain questions; Qwen3.5 4B gets 63% of the traps right, falls for 12% and sees a trap in 18% of the plain questions.
-- Still running: the unrounded file. The numbers go here when they're in, whatever they are.
 
 ## What we expected and what we got
 
@@ -61,6 +61,7 @@ One thing we only noticed after the run had started: an oven can bake two pies a
 
 - `questions.py` writes the questions, `score.py` reads the answers, `count.py` prints every number on this page.
 - `answer.cpp` and `shell-game/play.cpp` talk to the model through llama.cpp, `build.sh` puts everything together. It needs about 14 GB of disk and an hour of patience on a laptop.
+- `overthinking/` is a second experiment: what the model writes when it may think out loud, [and why it can't let go of a dollar sign](https://channelminusone.github.io/think-twice/overthinking/).
 - `results/` has every answer, and the runs themselves are in the [Actions](https://github.com/ChannelMinusOne/think-twice/actions) tab.
 
 The code is under the MIT licence. The model is NVIDIA's, under [their licence](https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF).

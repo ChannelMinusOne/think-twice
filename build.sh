@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds llama.cpp from the branch NVIDIA's model card points to, turns the published BF16 file into 8 bits,
-# and compiles play.cpp. Everything ends up in work/. Steps that are already done are skipped.
+# and compiles play.cpp and answer.cpp. Everything ends up in work/. Steps that are already done are skipped.
 set -euo pipefail
 COMMIT=c7a2009584dce855eb7dece379010e89f1ceb521
 FILE=NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16.gguf
@@ -18,7 +18,9 @@ if [ ! -f lib/libllama.a ]; then
   cp llama.cpp/include/*.h llama.cpp/ggml/include/*.h "$(find build -name llama-quantize -type f | head -1)" lib/
   find build \( -name 'libllama.a' -o -name 'libggml*.a' \) -exec cp {} lib/ \;
 fi
-g++ -O2 -std=c++17 -Wno-deprecated-declarations ../play.cpp -Ilib -Wl,--start-group lib/*.a -Wl,--end-group -fopenmp -lpthread -ldl -lm -o play
+for p in play answer; do
+  g++ -O2 -std=c++17 -Wno-deprecated-declarations ../$p.cpp -Ilib -Wl,--start-group lib/*.a -Wl,--end-group -fopenmp -lpthread -ldl -lm -o $p
+done
 
 if [ ! -f q8.gguf ] || [ "${1:-}" = bf16 ]; then
   [ -f bf16.gguf ] || curl -sSfL --retry 5 -o bf16.gguf "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF/resolve/main/$FILE"
@@ -26,4 +28,4 @@ if [ ! -f q8.gguf ] || [ "${1:-}" = bf16 ]; then
   [ -f q8.gguf ] || lib/llama-quantize bf16.gguf q8.gguf Q8_0 "$(nproc)" 2>&1 | tail -2
   [ "${1:-}" = bf16 ] || rm bf16.gguf
 fi
-ls -la play *.gguf
+ls -la play answer *.gguf

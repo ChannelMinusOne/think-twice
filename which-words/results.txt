@@ -1,0 +1,67 @@
+
+second loop: 19167 tokens, 2.834 bits per token before, 2.742 after, gain 0.092
+  wikipedia   4872 tokens, 3.435 bits before, gain +0.051
+  arxiv       3499 tokens, 4.483 bits before, gain +0.128
+  code        5262 tokens, 2.279 bits before, gain +0.130
+  math        5534 tokens, 1.788 bits before, gain +0.069
+  better 30%, worse 22%, hardly moved 48%   (more likely at all: 54%)
+  at least twice as likely 6.6%, half as likely or less 3.2%: together 73% of the gain   (counted after the run)
+  the 1% that moved the most: 24% of the gain (148 up, 44 down)
+  the 5% that moved the most: 55% of the gain (668 up, 290 down)
+  the 10% that moved the most: 74% of the gain (1291 up, 626 down)
+  the 25% that moved the most: 91% of the gain (2941 up, 1851 down)
+  how likely the token was (both runs together)   share of tokens   gain per token   share of the gain
+    over 90%                                           34%           +0.004               2%
+    50 to 90%                                          18%           +0.057              11%
+    10 to 50%                                          19%           +0.125              26%
+    1 to 10%                                           15%           +0.179              29%
+    under 1%                                           15%           +0.200              33%
+    new in the piece         39% of the tokens, gain +0.140,   60% of the whole
+    start of a word          48% of the tokens, gain +0.120,   62% of the whole
+    rest of a word           16% of the tokens, gain +0.085,   14% of the whole
+    sign                     18% of the tokens, gain +0.075,   15% of the whole
+    already in the piece     61% of the tokens, gain +0.060,   40% of the whole
+    digit                    13% of the tokens, gain +0.057,    8% of the whole
+    space or line break       6% of the tokens, gain +0.009,    1% of the whole
+
+third loop: 19167 tokens, 2.742 bits per token before, 2.710 after, gain 0.031
+  wikipedia   4872 tokens, 3.384 bits before, gain +0.010
+  arxiv       3499 tokens, 4.355 bits before, gain +0.049
+  code        5262 tokens, 2.150 bits before, gain +0.049
+  math        5534 tokens, 1.719 bits before, gain +0.022
+  better 22%, worse 17%, hardly moved 62%   (more likely at all: 52%)
+  at least twice as likely 1.5%, half as likely or less 0.8%: together 44% of the gain   (counted after the run)
+  the 1% that moved the most: 30% of the gain (136 up, 56 down)
+  the 5% that moved the most: 59% of the gain (610 up, 348 down)
+  the 10% that moved the most: 76% of the gain (1187 up, 730 down)
+  the 25% that moved the most: 92% of the gain (2775 up, 2017 down)
+  how likely the token was (both runs together)   share of tokens   gain per token   share of the gain
+    over 90%                                           35%           +0.002               2%
+    50 to 90%                                          17%           +0.020              11%
+    10 to 50%                                          19%           +0.037              22%
+    1 to 10%                                           14%           +0.076              35%
+    under 1%                                           15%           +0.065              30%
+    new in the piece         39% of the tokens, gain +0.044,   55% of the whole
+    start of a word          48% of the tokens, gain +0.040,   61% of the whole
+    rest of a word           16% of the tokens, gain +0.034,   17% of the whole
+    digit                    13% of the tokens, gain +0.024,   10% of the whole
+    already in the piece     61% of the tokens, gain +0.023,   45% of the whole
+    sign                     18% of the tokens, gain +0.020,   11% of the whole
+    space or line break       6% of the tokens, gain +0.008,    1% of the whole
+
+stopping early: how sure after one loop, second loops saved, share of the gain that is left
+  50%: saves 65%, keeps 53% of the gain
+      wikipedia  saves 57%, keeps 52%
+      arxiv      saves 41%, keeps 77%
+      code       saves 75%, keeps 42%
+      math       saves 79%, keeps 45%
+  90%: saves 35%, keeps 91% of the gain
+      wikipedia  saves 28%, keeps 96%
+      arxiv      saves 15%, keeps 99%
+      code       saves 41%, keeps 89%
+      math       saves 48%, keeps 81%
+  99%: saves 20%, keeps 98% of the gain
+      wikipedia  saves 16%, keeps 99%
+      arxiv      saves 7%, keeps 100%
+      code       saves 21%, keeps 98%
+      math       saves 30%, keeps 95%

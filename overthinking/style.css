@@ -56,3 +56,4 @@ table { border-collapse: collapse; width: 100%; margin: 6px 0 22px; font-size: 1
 th { text-align: right; color: var(--grey); font-weight: 400; font-size: 15px; line-height: 1.35; vertical-align: bottom; }
 th, td { padding: 8px 0 8px 14px; border-bottom: 1px solid var(--line); text-align: right; }
 td:first-child { text-align: left; padding-left: 0; } tr.who td { color: var(--grey); border-bottom: 0; padding-top: 18px; }
+#fix { scroll-margin-top: 0; } #fix h2 { margin-top: 0; padding-top: 66px; }

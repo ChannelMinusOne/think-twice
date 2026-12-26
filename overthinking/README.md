@@ -27,3 +27,9 @@ Dory 2.0 with one lap, Qwen3.5 4B and Nemotron 3 Nano 4B answer them, with the s
 What we expect: with "like $5" and with "just the number", Dory and Qwen change their minds less than once per question, and the words after the answer drop to less than half. With nothing after the question they drop too, but less. Nemotron stops right after the answer anyway, so nothing changes there.
 
 That asking for a shorter answer can make the thoughts longer isn't our discovery: [Li and others](https://arxiv.org/abs/2612.33786) measured it on December 21 with 19 kinds of requests. We want to see what the model does with those extra words.
+
+## With dice, also written before the run
+
+Always taking the most likely next word is easy to repeat, but it's not how anyone uses these models, and it makes them run in circles more easily. The umbrella run with 30,000 tokens is in: it did just that, and never answered. So the umbrella goes out 100 more times with the settings NVIDIA recommends (temperature 1.0, top p 0.95), with one lap and with two, and so do all 100 questions, once each. Same limit of 4,000 tokens, same counting.
+
+What we expect: with dice at least 95 of the 100 umbrellas get an answer. Half of them still need more than 200 words after the first $38.

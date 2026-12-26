@@ -1,7 +1,8 @@
 // Lets a GGUF model answer questions, always with its most likely next token, and measures how likely some given answers are.
 //
-//   answer model.gguf questions.tsv <laps, 0 for a model without them> [longest answer] [at once] [threads]
+//   answer model.gguf questions.tsv <laps, 0 for a model without them> [longest answer] [at once] [threads] [temperature] [top p] [seed]
 //
+// With a temperature above 0 it draws the next token instead. The draw depends only on the seed and the question's place in the file.
 // questions.tsv: name, prompt, then any number of answers to measure, separated by tabs. \n inside a field is a line break.
 // It prints: name, the answer it wrote, the log probability of that answer, and the log probability of each given answer
 // (each one with the end of the turn behind it).
@@ -14,6 +15,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <random>
 #include <string>
 #include <vector>
 
@@ -50,8 +52,9 @@ static double log_p(const float * logits, int n_vocab, llama_token t) {
 }
 
 int main(int argc, char ** argv) {
-    if (argc < 4) fail("answer model.gguf questions.tsv laps [longest answer] [at once] [threads]");
+    if (argc < 4) fail("answer model.gguf questions.tsv laps [longest answer] [at once] [threads] [temperature] [top p] [seed]");
     const int laps = atoi(argv[3]), longest = argc > 4 ? atoi(argv[4]) : 24, many = argc > 5 ? atoi(argv[5]) : 8, threads = argc > 6 ? atoi(argv[6]) : 4;
+    const double temperature = argc > 7 ? atof(argv[7]) : 0, top_p = argc > 8 ? atof(argv[8]) : 1; const uint64_t seed = argc > 9 ? strtoull(argv[9], nullptr, 10) : 1;
 
     llama_log_set([](ggml_log_level level, const char * text, void *) { if (level == GGML_LOG_LEVEL_ERROR) fputs(text, stderr); }, nullptr);
     llama_backend_init();
@@ -143,8 +146,19 @@ int main(int argc, char ** argv) {
         std::vector<double> own(n, 0);
         std::vector<bool> done(n, false);
         std::vector<llama_token> next(n);
+        std::vector<std::mt19937_64> dice;
+        for (int g = 0; g < n; g++) dice.emplace_back(seed * 1000003 + from + g);
         const auto choose = [&](int g, const float * l) {
             llama_token t = 0; for (int i = 1; i < n_vocab; i++) if (l[i] > l[t]) t = i;
+            if (temperature > 0) {
+                const float best = l[t]; double all = 0, sum = 0;
+                std::vector<std::pair<double, llama_token>> likely;
+                for (int i = 0; i < n_vocab; i++) { const double w = exp((l[i] - best) / temperature); all += w; if (w > 1e-7) likely.push_back({w, i}); }
+                std::sort(likely.begin(), likely.end(), [](const auto & a, const auto & b) { return a.first > b.first || (a.first == b.first && a.second < b.second); });
+                size_t keep = 0; while (keep < likely.size() && sum < top_p * all) sum += likely[keep++].first;
+                double x = (dice[g]() >> 11) * (1.0 / 9007199254740992.0) * sum;
+                for (size_t i = 0; i < keep; i++) { t = likely[i].second; x -= likely[i].first; if (x < 0) break; }
+            }
             own[g] += log_p(l, n_vocab, t); next[g] = t;
             if (t == end[0] || llama_vocab_is_eog(vocab, t)) { done[g] = true; return; }
             char piece[256]; const int k = llama_token_to_piece(vocab, t, piece, sizeof piece, 0, true);

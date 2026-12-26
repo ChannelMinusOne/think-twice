@@ -13,7 +13,7 @@ PLANS = re.compile(r"\b(output|provide|write|give|say|answer|respond|include|put
 
 
 def look(name, text):
-    right = KEY[name][0]
+    right = KEY[name.split("#")[0]][0]  # name#7 is the seventh draw of the same question
     n = re.escape(f"{right:g}")
     done = "[cut]" not in text[-8:]
     thoughts, _, answer = text.replace("\\n", "\n").replace(" [cut]", "").partition("</think>")

@@ -1,0 +1,34 @@
+# The umbrella 100 times and all the price questions once, with NVIDIA's recommended settings. The rules are in overthinking/README.md.
+name: dice
+on: workflow_dispatch
+jobs:
+  think:
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        laps: [1, 2]
+        what: [umbrella, questions]
+        part: [0, 1, 2, 3, 4]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache/restore@v4
+        with: { path: work/lib, key: "lib-arm-c7a2009", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: work/q8.gguf, key: "dory2-q8-9cbc59e3", fail-on-cache-miss: true }
+      - run: bash build.sh
+      - run: |
+          part=${{ matrix.part }}; out=dice-${{ matrix.laps }}.${{ matrix.what }}.$part.tsv
+          if [ ${{ matrix.what }} = umbrella ]; then
+            python3 questions.py 900001 1 think | grep "^price-plain-" > one.tsv
+            for i in $(seq 1 20); do sed "s/^price-plain-900001/&#$((part * 20 + i))/" one.tsv; done > q.tsv
+          else
+            python3 questions.py $((900000 + part * 10)) 10 think | grep "^price-" > q.tsv
+          fi
+          cut -c1-60 q.tsv | head -3
+          work/answer work/q8.gguf q.tsv ${{ matrix.laps }} 4000 10 4 1.0 0.95 $((part + 1)) > $out
+          python3 overthinking/count.py $out
+      - uses: actions/upload-artifact@v4
+        with: { name: "dice-${{ matrix.laps }}.${{ matrix.what }}.${{ matrix.part }}", path: "dice-*.tsv" }

@@ -13,6 +13,7 @@
 // It prints one line for every question: game, number, the log probability of each answer, and the most likely token of all.
 #include "llama.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -104,6 +105,7 @@ int main(int argc, char ** argv) {
     }
     if (games.empty()) fail("no games");
 
+    llama_log_set([](ggml_log_level level, const char * text, void *) { if (level == GGML_LOG_LEVEL_ERROR) fputs(text, stderr); }, nullptr);
     llama_backend_init();
     llama_model_params mp = llama_model_default_params();
     std::vector<llama_model_kv_override> set(3);
@@ -143,7 +145,7 @@ int main(int argc, char ** argv) {
     fprintf(stderr, "%zu games, %d laps, %d at once, %d threads, longest game %zu tokens, starts with BOS: %s\n", games.size(), laps, many, threads, longest, bos ? "yes" : "no");
 
     const auto start = std::chrono::steady_clock::now();
-    double worst = 0; int compared = 0;
+    double worst = 0, sum = 0; int compared = 0, flips = 0;
     for (size_t from = 0; from < games.size(); from += many) {
         const int n = (int) std::min(games.size() - from, (size_t) many);
         llama_memory_clear(mem, true);
@@ -187,14 +189,16 @@ int main(int argc, char ** argv) {
                 for (size_t i = 0; i < t.size(); i++) last = table.add(t[i], (llama_pos) i, 0, i + 1 == t.size());
                 table.run();
                 const Look l = look(llama_get_logits_ith(ctx, last), n_vocab, answers);
-                for (size_t i = 0; i < l.answers.size(); i++) worst = std::max(worst, fabs(l.answers[i] - a.look.answers[i]));
-                compared++;
+                double off = 0;
+                for (size_t i = 0; i < l.answers.size(); i++) off = std::max(off, fabs(exp(l.answers[i]) - exp(a.look.answers[i])));
+                const auto best = [](const Look & x) { return std::max_element(x.answers.begin(), x.answers.end()) - x.answers.begin(); };
+                flips += best(l) != best(a.look); worst = std::max(worst, off); sum += off; compared++;
             }
         }
         fflush(stdout);
         const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
         fprintf(stderr, "%zu of %zu games, %d tokens, %.0f s, %.1f tokens/s\n", from + n, games.size(), table.count, sec, table.count / sec);
     }
-    if (check) fprintf(stderr, "check: %d questions asked again from scratch, largest difference in a log probability %.5f\n", compared, worst);
+    if (check) fprintf(stderr, "check: %d questions asked again from scratch, the probability of an answer was off by %.4f on average and %.4f at most, %d answers changed\n", compared, sum / compared, worst, flips);
     return 0;
 }

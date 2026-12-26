@@ -1,0 +1,36 @@
+# The pilot: which way of asking does the model understand best? These games (900000 to 900039) are not used again.
+name: pilot
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v4
+        with: { path: work/lib, key: "lib-arm-c7a2009" }
+      - uses: actions/cache@v4
+        with: { path: work/q8.gguf, key: "dory2-q8-9cbc59e3" }
+      - run: bash build.sh
+  play:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        form: [chat, chat-examples, examples]
+        laps: [1, 2, 3, 4]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache/restore@v4
+        with: { path: work/lib, key: "lib-arm-c7a2009", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: work/q8.gguf, key: "dory2-q8-9cbc59e3", fail-on-cache-miss: true }
+      - run: bash build.sh
+      - run: |
+          python3 games.py ${{ matrix.form }} 900000 40 8 > games.txt
+          work/play work/q8.gguf games.txt ${{ matrix.laps }} 8 4 > pilot-${{ matrix.form }}-${{ matrix.laps }}.tsv
+          python3 score.py pilot-*.tsv
+      - uses: actions/upload-artifact@v4
+        with: { name: "pilot-${{ matrix.form }}-${{ matrix.laps }}", path: "pilot-*.tsv" }

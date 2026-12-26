@@ -3,7 +3,7 @@
     python games.py <format> <first seed> <how many games> <how many swaps> > games.txt
 
 Three cups, one ball. Every swap picks two of the three cups at random, so two swaps in three move the ball.
-The truth goes into truth.tsv next to it with --truth <file>.
+Formats: chat (just the game), chat-examples (four solved games first), examples (the same without a chat).
 """
 import random
 import sys
@@ -31,22 +31,28 @@ INTRO = "Three cups stand in a row: left, middle and right. A ball is under the 
 SWAP = "Swap the {} cup and the {} cup.\\n"
 
 
-def example(seed, swaps):
+ASK = "Which cup is the ball under now? Answer with one word: left, middle or right."
+USER, MODEL, END = "<|im_start|>user\\n", "<|im_start|>assistant\\n<think></think>", "<|im_end|>\\n"
+
+
+def example(form, seed, swaps):
+    """A solved game."""
     start, moves, path = game(seed, swaps)
-    return INTRO.format(CUPS[start]) + "".join(SWAP.format(CUPS[a], CUPS[b]) for a, b in moves) + f"Now the ball is under the {CUPS[path[-1]]} cup.\\n\\n"
+    text = INTRO.format(CUPS[start]) + "".join(SWAP.format(CUPS[a], CUPS[b]) for a, b in moves)
+    if form == "examples":
+        return text + f"Now the ball is under the {CUPS[path[-1]]} cup.\\n\\n"
+    return USER + text + ASK + END + MODEL + CUPS[path[-1]] + END
 
 
 def lines(form, seed, swaps):
     start, moves, _ = game(seed, swaps)
-    if form == "plain":
-        head, ask = "", "Now the ball is under the"
-    elif form == "examples":  # three solved games first
-        head, ask = "".join(example(f"example {i}", n) for i, n in enumerate((1, 3, 2))), "Now the ball is under the"
-    elif form == "chat":
-        head = "<|im_start|>system\\n<|im_end|>\\n<|im_start|>user\\n"
-        ask = "Which cup is the ball under now? Answer with one word: left, middle or right.<|im_end|>\\n<|im_start|>assistant\\n<think></think>"
+    solved = "".join(example(form, f"example {i}", n) for i, n in enumerate((1, 3, 2, 4))) if "examples" in form else ""
+    if form == "examples":
+        head, ask = solved, "Now the ball is under the"
+    elif form in ("chat", "chat-examples"):
+        head, ask = "<|im_start|>system\\n" + END + solved + USER, ASK + END + MODEL
     else:
-        raise SystemExit("format: plain, examples or chat")
+        raise SystemExit("format: examples, chat or chat-examples")
     yield f"G {seed}"
     yield "T " + head + INTRO.format(CUPS[start])
     yield f"Q 0 {ask}"
@@ -57,6 +63,6 @@ def lines(form, seed, swaps):
 
 if __name__ == "__main__":
     form, first, count, swaps = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
-    print("A " + "|".join(f"{c}~{c.title()}" if form == "chat" else f" {c}" for c in CUPS))
+    print("A " + "|".join(f" {c}" if form == "examples" else f"{c}~{c.title()}" for c in CUPS))
     for seed in range(first, first + count):
         print("\n".join(lines(form, seed, swaps)))

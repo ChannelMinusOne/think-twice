@@ -19,7 +19,9 @@ jobs:
       - if: startsWith(matrix.who, 'dory')
         uses: actions/cache/restore@v4
         with: { path: work/q8.gguf, key: "dory2-q8-9cbc59e3", fail-on-cache-miss: true }
-      - run: bash build.sh
+      - run: |
+          [ -f work/q8.gguf ] || touch work/q8.gguf  # the other two bring their own model, so don't build Dory's
+          bash build.sh
       - run: |
           who=${{ matrix.who }}; laps=0; how=think; url=; sum=
           case $who in
